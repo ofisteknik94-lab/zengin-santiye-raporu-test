@@ -47,3 +47,6 @@ Not: `upsert_daily_report` fonksiyonunun anon rolüne execute izni ve `daily_rep
 - Personel ve malzeme ayrıntıları mevcut RPC'nin metin alanlarına JSON biçiminde gönderilir; mevcut tablo/fonksiyon imzası değiştirilmez.
 - Eski serbest metin rapor kayıtları geriye dönük olarak korunur.
 - Malzeme seçenekleri başlangıç listesi olarak eklenmiştir; “Diğer” seçeneğiyle listede olmayan malzeme de yazılabilir. Birim seçenekleri uygulama içindeki UNIT_MASTER listesindedir.
+
+
+v22: PDF rapor kapağında personel ve malzeme tabloları ayrı çizilir; servis çalışanı önbellek anahtarı yenilendi.
