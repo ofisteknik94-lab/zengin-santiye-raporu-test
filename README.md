@@ -8,7 +8,7 @@ Bu paket mevcut çalışan şantiye raporu uygulamasının ayrı test kopyasıd�
 - Aynı şantiye ve aynı tarihe ait rapor yeniden gönderildiğinde aynı `report_key` kullanılır; veritabanındaki upsert fonksiyonu kaydı günceller.
 - İnternet / aktarım hatasında rapor tarayıcıda bekleyenler listesine alınır ve bağlantı geldiğinde tekrar gönderilir.
 - Fotoğrafların kendisi Supabase'e yüklenmez; PDF paylaşım akışı aynen devam eder.
-- Service worker önbelleği v19'a yükseltilmiştir.
+- Service worker önbelleği v20'ye yükseltilmiştir.
 
 ## Supabase bağlantısı
 Bu test kopyası, proje URL'sini ve `sb_publishable_...` anahtarını kullanır. Publishable key tarayıcıda kullanılmak üzere tasarlanmıştır. `service_role` / secret key kesinlikle bu dosyaya eklenmemelidir.
@@ -37,3 +37,13 @@ limit 20;
 Kayıt görünmeden canlı uygulamayı değiştirmeyin.
 
 Not: `upsert_daily_report` fonksiyonunun anon rolüne execute izni ve `daily_report_sync` tablosunun RPC fonksiyonunca yazılabilir olması gerekir. Yetki hatası görülürse hata metnini paylaşın; canlı uygulamaya dokunmadan düzeltelim.
+
+
+## v20 – Yapılandırılmış günlük kayıt
+- Şantiye seçimi, kullanıcının onayladığı güncel 65 kayıtla sınırlandırılmıştır.
+- Şantiye seçilince ilgili şantiye şefi otomatik gelir.
+- Personel satırları kişi bazında tutulur: ad, başlangıç/bitiş saati ve yevmiye.
+- Malzeme satırları malzeme, birim ve miktar alanlarını ayrı tutar.
+- Personel ve malzeme ayrıntıları mevcut RPC'nin metin alanlarına JSON biçiminde gönderilir; mevcut tablo/fonksiyon imzası değiştirilmez.
+- Eski serbest metin rapor kayıtları geriye dönük olarak korunur.
+- Malzeme seçenekleri başlangıç listesi olarak eklenmiştir; “Diğer” seçeneğiyle listede olmayan malzeme de yazılabilir. Birim seçenekleri uygulama içindeki UNIT_MASTER listesindedir.
