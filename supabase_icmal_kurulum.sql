@@ -289,3 +289,7 @@ do $$ begin
  for delete to authenticated
  using ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com');
 exception when duplicate_object then null; end $$;
+
+grant update, delete on public.icmal_reports to authenticated;
+grant delete on public.icmal_report_personnel to authenticated;
+grant delete on public.icmal_report_materials to authenticated;
