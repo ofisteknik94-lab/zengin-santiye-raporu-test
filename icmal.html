@@ -25,7 +25,6 @@ function renderMasters(){
   {title:'Şantiyeler',table:'icmal_sites',arr:sites,extra:x=>x.region?' · '+esc(x.region):'',add:'<input id="new-icmal_sites" placeholder="ŞANTİYE ADI"><input id="region-icmal_sites" placeholder="BÖLGE / İL">'},
   {title:'Şantiye şefleri',table:'icmal_supervisors',arr:supervisors,extra:()=>'',add:'<input id="new-icmal_supervisors" placeholder="ŞEF ADI SOYADI">'},
   {title:'Malzemeler',table:'icmal_material_master',arr:masterMaterials,extra:x=>unitSelect(x.id,x.unit_name||''),add:'<input id="new-icmal_material_master" placeholder="MALZEME ADI"><select id="unit-icmal_material_master"><option value="">BİRİM SEÇ</option>'+unitOptions.map(u=>'<option>'+esc(u)+'</option>').join('')+'</select>'},
-  {title:'Birimler',table:'icmal_units',arr:units,extra:x=>'',add:'<input id="new-icmal_units" placeholder="BİRİM (ÖRN. M²)">'}
  ];
  $('masterGrid').innerHTML=defs.map(d=>'<div class="masterbox"><h3>'+d.title+' <span class="count">('+d.arr.length+')</span></h3><div class="addline">'+d.add+'<button onclick="addMaster(\''+d.table+'\')">Ekle</button></div><ul>'+d.arr.map(x=>'<li><span class="itemname">'+esc(x.name)+d.extra(x)+'</span><button onclick="renameMaster(\''+d.table+'\','+x.id+')">Düzenle</button><button onclick="deactivateMaster(\''+d.table+'\','+x.id+',\''+esc(x.name).replace(/'/g,"\\'")+'\')">Sil</button></li>').join('')+'</ul></div>').join('');
 }
