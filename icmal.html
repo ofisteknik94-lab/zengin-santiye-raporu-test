@@ -17,8 +17,33 @@ let usedSites=[...new Set([...sites.map(s=>s.name),...rows.map(r=>r.site_name)])
 for(let site of usedSites){let siteReports=rows.filter(r=>r.site_name===site),siteSupervisor=siteReports.find(r=>r.supervisor_name)?.supervisor_name||'—';if(selectedDay&&!siteReports.some(r=>String(r.report_date).slice(8,10)===selectedDay))continue;h+='<tr><th>'+esc(site)+'</th><td>'+esc(siteSupervisor)+'</td>';let sy=0;for(let day of dayList){let dt=y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0'),r=rows.find(x=>x.site_name===site&&x.report_date===dt);if(!r){h+='<td class="empty">—</td>';continue}let ps=visiblePeople.filter(p=>p.report_id===r.id),ms=visibleMaterials.filter(x=>x.report_id===r.id),yv=ps.reduce((sum,p)=>sum+Number(p.yevmiye||0),0);sy+=yv;h+='<td class="cell" role="button" tabindex="0" onclick="showDetail(\''+r.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){showDetail(\''+r.id+'\')}"><strong>'+ps.length+' kişi</strong>'+yv.toLocaleString('tr-TR',{maximumFractionDigits:2})+' yevmiye<br>'+ms.map(x=>'<span class="matline">'+esc(x.material_name)+' · '+Number(x.quantity||0).toLocaleString('tr-TR',{maximumFractionDigits:2})+' '+esc(x.unit_name)+'</span>').join('')+'</td>'}h+='</tr>'}h+='</tbody>';$('dailyTable').innerHTML=h;
 let pmap={};for(let p of visiblePeople){let k=p.person_name;pmap[k]=(pmap[k]||0)+Number(p.yevmiye||0)}$('peopleTable').innerHTML='<thead><tr><th>Personel</th><th>Toplam yevmiye</th><th>Çalıştığı gün</th></tr></thead><tbody>'+Object.entries(pmap).sort((a,b)=>a[0].localeCompare(b[0],'tr')).map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+v.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+visiblePeople.filter(p=>p.person_name===n).length+'</td></tr>').join('')+'</tbody>';
 let mmap={};for(let x of visibleMaterials){let k=x.material_name+'|'+x.unit_name;mmap[k]=(mmap[k]||0)+Number(x.quantity||0)}$('materialsTable').innerHTML='<thead><tr><th>Malzeme</th><th>Toplam miktar</th><th>Birim</th></tr></thead><tbody>'+Object.entries(mmap).sort((a,b)=>a[0].localeCompare(b[0],'tr')).map(([k,v])=>{let [n,u]=k.split('|');return '<tr><td>'+esc(n)+'</td><td>'+v.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+esc(u)+'</td></tr>'}).join('')+'</tbody>'}
-window.showDetail=id=>{let r=reports.find(x=>x.id===id),ps=people.filter(p=>p.report_id===id),ms=materials.filter(x=>x.report_id===id);alert(`${r.report_date} · ${r.site_name}\nŞef: ${r.supervisor_name||'—'}\n\nPERSONEL\n${ps.map(p=>`${p.person_name}: ${p.start_time||''}-${p.end_time||''} · ${p.yevmiye} yevmiye`).join('\n')||'—'}\n\nMALZEME\n${ms.map(x=>`${x.material_name}: ${x.quantity} ${x.unit_name}`).join('\n')||'—'}`)};
-function renderMasters(){
+window.showDetail=async id=>{
+ const r=reports.find(x=>x.id===id);if(!r)return;
+ const ps=people.filter(p=>p.report_id===id),ms=materials.filter(x=>x.report_id===id);
+ const summary= r.report_date+' · '+r.site_name+'\nŞef: '+(r.supervisor_name||'—')+'\n\nPERSONEL\n'+ps.map(p=>p.person_name+': '+(p.start_time||'')+'-'+(p.end_time||'')+' · '+p.yevmiye+' yevmiye').join('\n')+'\n\nMALZEME\n'+ms.map(x=>x.material_name+': '+x.quantity+' '+x.unit_name).join('\n');
+ const action=prompt(summary+'\n\nDüzenlemek için D, silmek için S yazın. Vazgeçmek için boş bırakın.','');
+ if(!action)return;
+ if(action.trim().toUpperCase()==='S'){
+  if(!confirm(r.report_date+' tarihli '+r.site_name+' raporu ve ayrıntıları kalıcı olarak silinsin mi?'))return;
+  try{await api('icmal_reports?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});await load();alert('Rapor silindi.')}
+  catch(e){alert('Silinemedi: '+e.message)}
+  return;
+ }
+ if(action.trim().toUpperCase()!=='D')return;
+ const site=prompt('Şantiye adı:',r.site_name);if(site===null)return;
+ const date=prompt('Rapor tarihi (YYYY-AA-GG):',r.report_date);if(date===null)return;
+ const supervisor=prompt('Şantiye şefi:',r.supervisor_name||'');if(supervisor===null)return;
+ const peopleJson=prompt('Personel listesini JSON olarak düzenleyin:',JSON.stringify(ps.map(p=>({name:p.person_name,start:p.start_time||'',end:p.end_time||'',yevmiye:Number(p.yevmiye)})),null,2));if(peopleJson===null)return;
+ const materialsJson=prompt('Malzeme listesini JSON olarak düzenleyin:',JSON.stringify(ms.map(x=>({name:x.material_name,quantity:Number(x.quantity),unit:x.unit_name})),null,2));if(materialsJson===null)return;
+ try{
+  const p=JSON.parse(peopleJson),mats=JSON.parse(materialsJson);
+  if(!Array.isArray(p)||!Array.isArray(mats))throw Error('Personel ve malzeme alanları JSON liste olmalıdır.');
+  const response=await fetch(URL+'/rest/v1/rpc/upsert_daily_report_details',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({p_report_key:r.report_key,p_report_date:date,p_site_name:site,p_supervisor_name:supervisor,p_people:p,p_materials:mats,p_photo_count:r.photo_count||0})});
+  if(!response.ok)throw Error((await response.text()).slice(0,300));
+  await api('icmal_reports?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({report_date:date,site_name:site,supervisor_name:supervisor})});
+  await load();alert('Raporun icmal kaydı güncellendi.');
+ }catch(e){alert('Düzenleme kaydedilemedi: '+e.message)}
+};function renderMasters(){
  const unitOptions=units.map(u=>u.symbol||u.name);
  const unitSelect=(id,current)=>'<span class="unit-cell"><select aria-label="Malzeme birimi" onchange="saveMaterialUnit('+id+',this.value)"><option value="">Birim seç</option>'+unitOptions.map(u=>'<option '+(u===current?'selected':'')+'>'+esc(u)+'</option>').join('')+'</select></span>';
  const defs=[
