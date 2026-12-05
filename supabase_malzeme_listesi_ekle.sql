@@ -38,7 +38,7 @@ VALUES
 ('MASTERCOAT PRI 617', '', true),
 ('MBT-TECH MASTERJOINT 645', '', true),
 ('MASTERSEAL 582', '', true),
-('MASTECRETE S88', '', true),
+('MASTERCRETE S88', '', true),
 ('MASTERFLOW 648 EPOXY GROUT', '', true),
 ('POLİETİLEN FİTİL', '', true),
 ('PU MASTİK', '', true),
