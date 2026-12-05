@@ -341,23 +341,10 @@ let MATERIAL_MASTER = ["Ravago Bondstoper 5 mm Membran", "Ravago Avip FLL 500 W2
 let UNIT_MASTER = ['rulo','kg','litre','m²','m³','adet','paket','torba','metre','kutu'];
 let SUPERVISOR_MASTER = [...new Set(SITE_MASTER.map(x=>x.supervisor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
 async function loadSharedMasterLists(){
- try{
-  const h={'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY};
-  const get=async(t)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+t+'?select=*&is_active=eq.true&order=name',{headers:h});if(!r.ok)throw Error('Liste okunamadı: '+t);return r.json()};
-  const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);
-  if(ss.length) SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));
-  if(sp.length) SUPERVISOR_MASTER=sp.map(x=>x.name);
-  if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)==='furkan kara')){
-   await saveMasterRecord('icmal_supervisors',{name:'FURKAN KARA',is_active:true});
-   SUPERVISOR_MASTER.push('FURKAN KARA');
-   SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
-  }
-  if(mm.length) MATERIAL_MASTER=mm.map(x=>x.name);
-  if(uu.length) UNIT_MASTER=uu.map(x=>x.symbol||x.name);
-  renderSiteSuggestions();
-  renderMaterialSuggestions();
-  fillSupervisor();
- }catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
+ const h={'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY};
+ const get=async t=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+t+'?select=*&is_active=eq.true&order=name',{headers:h});if(!r.ok)throw Error('Liste okunamadı: '+t);return r.json()};
+ try{const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);if(ss.length)SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));if(sp.length)SUPERVISOR_MASTER=sp.map(x=>x.name);if(mm.length)MATERIAL_MASTER=mm.map(x=>x.name);if(uu.length)UNIT_MASTER=uu.map(x=>x.symbol||x.name)}catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
+ if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)==='furkan kara')){SUPERVISOR_MASTER.push('FURKAN KARA');SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));try{await saveMasterRecord('icmal_supervisors',{name:'FURKAN KARA',is_active:true})}catch(e){console.warn('FURKAN KARA yerel listede; veritabanına yazılamadı.',e)}}
 }
 function renderSiteSuggestions(){}
 function renderMaterialSuggestions(){}
@@ -365,37 +352,16 @@ function normalizeSearch(value){return String(value||'').trim().toLocaleLowerCas
 function forceUppercase(input){if(!input||input.dataset.uppercaseBound)return;input.dataset.uppercaseBound='1';input.addEventListener('input',()=>{const pos=input.selectionStart;const upper=input.value.toLocaleUpperCase('tr-TR');if(input.value!==upper){input.value=upper;try{input.setSelectionRange(pos,pos)}catch(e){}}});}
 document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type="number"]),textarea').forEach(forceUppercase);
 function attachMasterSearch(inputId,getItems){
- const input=$(inputId); if(!input)return;
- const wrap=document.createElement('div');wrap.className='master-search-wrap';
- wrap.style.position='relative';wrap.style.display='flex';wrap.style.alignItems='center';
- input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
- input.style.paddingRight='38px';
- const arrow=document.createElement('button');arrow.type='button';arrow.className='master-search-arrow';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');arrow.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px 10px;cursor:pointer;font-size:18px;color:#263746';
- wrap.appendChild(arrow);
- const menu=document.createElement('div');menu.className='master-search-menu';menu.hidden=true;menu.style.cssText='position:absolute;z-index:1000;left:0;right:0;top:calc(100% + 3px);max-height:240px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:9px;box-shadow:0 8px 20px #0002';wrap.appendChild(menu);
- let matches=[],active=-1;
- function close(){menu.hidden=true;active=-1}
- function draw(showAll=false){
-  const q=normalizeSearch(input.value);
-  const items=[...new Set(getItems())];
-  matches=(showAll||!q?items:items.filter(x=>normalizeSearch(x).includes(q))).slice(0,100);
-  menu.innerHTML='';
-  matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #edf0f3;background:#fff;cursor:pointer;font-weight:600';b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});
-  menu.hidden=!matches.length;
- }
- arrow.addEventListener('mousedown',e=>e.preventDefault());
- arrow.addEventListener('click',()=>{if(!menu.hidden){close();return}draw(true)});
- input.addEventListener('input',()=>draw(false));
- input.addEventListener('focus',()=>{input.select();draw(true)});
- input.addEventListener('keydown',e=>{
-  if(menu.hidden)return;
-  if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}
-  else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}
-  else if(e.key==='Enter'&&active>=0){e.preventDefault();input.value=matches[active];input.dispatchEvent(new Event('change',{bubbles:true}));close();return}
-  else if(e.key==='Escape'){close();return}
-  [...menu.children].forEach((b,i)=>b.style.background=i===active?'#eef4fa':'#fff');
- });
- input.addEventListener('blur',()=>setTimeout(close,150));
+ const input=$(inputId);if(!input||input.dataset.masterSearchBound)return;input.dataset.masterSearchBound='1';
+ const wrap=document.createElement('div');wrap.style.cssText='position:relative;width:100%';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='42px';
+ const arrow=document.createElement('button');arrow.type='button';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');arrow.style.cssText='position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;border:0;background:transparent;padding:8px 12px;cursor:pointer;font-size:18px';wrap.appendChild(arrow);
+ const menu=document.createElement('div');menu.style.cssText='display:none;position:absolute;z-index:99999;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:9px;box-shadow:0 8px 22px #0003';wrap.appendChild(menu);
+ let matches=[],active=-1;function close(){menu.style.display='none';active=-1}
+ function draw(all=false){const q=normalizeSearch(input.value),items=[...new Set((getItems()||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));matches=(all||!q?items:items.filter(x=>normalizeSearch(x).includes(q))).slice(0,150);menu.innerHTML='';matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-bottom:1px solid #edf0f3;background:#fff;color:#172b3a;font-size:14px;font-weight:600;cursor:pointer';b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});menu.style.display=matches.length?'block':'none'}
+ arrow.addEventListener('mousedown',e=>e.preventDefault());arrow.addEventListener('click',()=>menu.style.display==='block'?close():draw(true));
+ input.addEventListener('focus',()=>{input.select();draw(true)});input.addEventListener('input',()=>draw(false));
+ input.addEventListener('keydown',e=>{if(menu.style.display!=='block')return;if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}else if(e.key==='Enter'&&active>=0){e.preventDefault();input.value=matches[active];input.dispatchEvent(new Event('change',{bubbles:true}));close();return}else if(e.key==='Escape'){close();return}[...menu.children].forEach((b,i)=>b.style.background=i===active?'#eaf1f8':'#fff')});
+ input.addEventListener('blur',()=>setTimeout(close,220));
 }
 attachMasterSearch('site',()=>SITE_MASTER.map(x=>x.name));
 attachMasterSearch('supervisor',()=>SUPERVISOR_MASTER);
@@ -430,27 +396,7 @@ addMasterButton('site','ŞANTİYE',async()=>{
   alert('ŞANTİYE LİSTEYE EKLENDİ.');
  }catch(e){alert('ŞANTİYE EKLENEMEDİ: '+e.message);}
 });
-// Şef alanına yeni bir isim elle yazılıp alandan çıkıldığında ortak listeye otomatik kaydet.
-const supervisorInput=$('supervisor');
-if(supervisorInput && !supervisorInput.dataset.autoSaveSupervisor){
- supervisorInput.dataset.autoSaveSupervisor='1';
- supervisorInput.addEventListener('blur',async()=>{
-  const clean=supervisorInput.value.trim().toLocaleUpperCase('tr-TR');
-  if(!clean || SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean)))return;
-  try{
-   await saveMasterRecord('icmal_supervisors',{name:clean,is_active:true});
-   if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean))){
-    SUPERVISOR_MASTER.push(clean);
-    SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
-   }
-   supervisorInput.value=clean;
-  }catch(e){
-   console.error('Yeni şef ortak listeye kaydedilemedi:',e);
-   alert('ŞEF LİSTEYE KAYDEDİLEMEDİ. İNTERNET BAĞLANTISINI KONTROL EDİP TEKRAR DENE.');
-  }
- });
-}
-// Yeni şef ekleme butonu kaldırıldı; şef listesi yönetim tarafından güncellenir.
+// Şef listesi yönetim tarafından güncellenir.\n// Yeni şef ekleme butonu kaldırıldı; şef listesi yönetim tarafından güncellenir.
 renderSiteSuggestions();
 function fillSupervisor(){}
 fillSupervisor();
