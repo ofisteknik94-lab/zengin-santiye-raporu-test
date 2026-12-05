@@ -15,6 +15,17 @@
   el.querySelector('#za-error').textContent=error;
  }
  async function authorize(){
+  // Şantiye şeflerinin kullandığı günlük rapor formu giriş gerektirmez.
+  // Aylık İcmal ve yönetim ekranları kullanıcı doğrulamasını korur.
+  const path=location.pathname;
+  const isForemanForm=(path.endsWith('/')||path.endsWith('/index.html')) &&
+    !path.endsWith('/icmal.html') && !path.endsWith('/liste-yonetimi.html');
+  if(isForemanForm){
+   const gate=document.getElementById('zengin-auth-gate');if(gate)gate.remove();
+   document.body.classList.add('zengin-authenticated');
+   resolveGate?.(null);
+   return;
+  }
   if(!await valid()){showLogin();return}
   const email=(session.user?.email||'').toLowerCase();
   if(location.pathname.endsWith('/icmal.html')||location.pathname.endsWith('icmal.html')||location.pathname.endsWith('/liste-yonetimi.html')){
@@ -24,7 +35,7 @@
   document.body.classList.add('zengin-authenticated');
   resolveGate?.(session);
  }
- function start(){const css=document.createElement('style');css.textContent='#zengin-auth-gate{position:fixed;inset:0;z-index:99999;background:#f2f5f8;display:grid;place-items:center;padding:20px;font-family:system-ui}#zengin-auth-gate .auth-card{width:min(100%,420px);background:white;border:1px solid #dce4eb;border-radius:18px;padding:26px;box-shadow:0 12px 40px #17365318}#zengin-auth-gate .auth-brand{font-weight:850;color:#173653;letter-spacing:.4px}#zengin-auth-gate h2{margin:18px 0 6px;color:#172534}#zengin-auth-gate p{color:#657586;font-size:13px}#zengin-auth-gate label{display:block;font-weight:700;font-size:13px;margin:14px 0 5px}#zengin-auth-gate input{width:100%;padding:13px;border:1px solid #cbd6df;border-radius:10px;font:inherit}#zengin-auth-gate button{width:100%;margin-top:18px;padding:13px;background:#173653;color:white;border:0;border-radius:10px;font-weight:750}#zengin-auth-gate #za-error{color:#a3332a;font-size:13px;margin-top:10px}';document.head.appendChild(css);showLogin();authorize()}
+ function start(){const css=document.createElement('style');css.textContent='#zengin-auth-gate{position:fixed;inset:0;z-index:99999;background:#f2f5f8;display:grid;place-items:center;padding:20px;font-family:system-ui}#zengin-auth-gate .auth-card{width:min(100%,420px);background:white;border:1px solid #dce4eb;border-radius:18px;padding:26px;box-shadow:0 12px 40px #17365318}#zengin-auth-gate .auth-brand{font-weight:850;color:#173653;letter-spacing:.4px}#zengin-auth-gate h2{margin:18px 0 6px;color:#172534}#zengin-auth-gate p{color:#657586;font-size:13px}#zengin-auth-gate label{display:block;font-weight:700;font-size:13px;margin:14px 0 5px}#zengin-auth-gate input{width:100%;padding:13px;border:1px solid #cbd6df;border-radius:10px;font:inherit}#zengin-auth-gate button{width:100%;margin-top:18px;padding:13px;background:#173653;color:white;border:0;border-radius:10px;font-weight:750}#zengin-auth-gate #za-error{color:#a3332a;font-size:13px;margin-top:10px}';document.head.appendChild(css);const p=location.pathname;const isForeman=(p.endsWith('/')||p.endsWith('/index.html'))&&!p.endsWith('/icmal.html')&&!p.endsWith('/liste-yonetimi.html');if(!isForeman)showLogin();authorize()}
  window.zenginAuth={get session(){return session},headers,requireUser:()=>gatePromise,requireAdmin:()=>gatePromise,logout(){session=null;persist();location.reload()}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
