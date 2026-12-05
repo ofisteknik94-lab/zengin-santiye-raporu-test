@@ -50,3 +50,11 @@ Not: `upsert_daily_report` fonksiyonunun anon rolüne execute izni ve `daily_rep
 
 
 v22: PDF rapor kapağında personel ve malzeme tabloları ayrı çizilir; servis çalışanı önbellek anahtarı yenilendi.
+
+
+## v23 – Yapılandırılmış personel ve malzeme aktarımı
+- Mevcut `daily_report_sync` aktarımı korunur.
+- Aynı rapor, `icmal_reports`, `icmal_report_personnel` ve `icmal_report_materials` tablolarına da ayrı kayıtlar olarak aktarılır.
+- Aynı şantiye/tarih raporu tekrar gönderildiğinde rapor anahtarı üzerinden güncellenir; eski personel ve malzeme satırları yenileriyle değiştirilir.
+- Supabase SQL Editor'da `supabase_icmal_kurulum.sql` dosyasının tamamı çalıştırılmalıdır.
+- Servis çalışanı önbelleği v23'e yükseltilmiştir.
