@@ -347,6 +347,11 @@ async function loadSharedMasterLists(){
   const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);
   if(ss.length) SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));
   if(sp.length) SUPERVISOR_MASTER=sp.map(x=>x.name);
+  if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)==='furkan kara')){
+   await saveMasterRecord('icmal_supervisors',{name:'FURKAN KARA',is_active:true});
+   SUPERVISOR_MASTER.push('FURKAN KARA');
+   SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
+  }
   if(mm.length) MATERIAL_MASTER=mm.map(x=>x.name);
   if(uu.length) UNIT_MASTER=uu.map(x=>x.symbol||x.name);
   renderSiteSuggestions();
@@ -362,22 +367,26 @@ document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type
 function attachMasterSearch(inputId,getItems){
  const input=$(inputId); if(!input)return;
  const wrap=document.createElement('div');wrap.className='master-search-wrap';
+ wrap.style.position='relative';wrap.style.display='flex';wrap.style.alignItems='center';
  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
- const menu=document.createElement('div');menu.className='master-search-menu';menu.hidden=true;wrap.appendChild(menu);
+ input.style.paddingRight='38px';
+ const arrow=document.createElement('button');arrow.type='button';arrow.className='master-search-arrow';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');arrow.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px 10px;cursor:pointer;font-size:18px;color:#263746';
+ wrap.appendChild(arrow);
+ const menu=document.createElement('div');menu.className='master-search-menu';menu.hidden=true;menu.style.cssText='position:absolute;z-index:1000;left:0;right:0;top:calc(100% + 3px);max-height:240px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:9px;box-shadow:0 8px 20px #0002';wrap.appendChild(menu);
  let matches=[],active=-1;
  function close(){menu.hidden=true;active=-1}
- function draw(){
+ function draw(showAll=false){
   const q=normalizeSearch(input.value);
-  if(!q){close();return}
   const items=[...new Set(getItems())];
-  if(items.some(x=>normalizeSearch(x)===q)){close();return}
-  matches=items.filter(x=>normalizeSearch(x).includes(q)).slice(0,30);
+  matches=(showAll||!q?items:items.filter(x=>normalizeSearch(x).includes(q))).slice(0,100);
   menu.innerHTML='';
-  matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});
+  matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #edf0f3;background:#fff;cursor:pointer;font-weight:600';b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});
   menu.hidden=!matches.length;
  }
- input.addEventListener('input',draw);
- input.addEventListener('focus',()=>{input.select();close()});
+ arrow.addEventListener('mousedown',e=>e.preventDefault());
+ arrow.addEventListener('click',()=>{if(!menu.hidden){close();return}draw(true)});
+ input.addEventListener('input',()=>draw(false));
+ input.addEventListener('focus',()=>{input.select();draw(true)});
  input.addEventListener('keydown',e=>{
   if(menu.hidden)return;
   if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}
@@ -441,17 +450,7 @@ if(supervisorInput && !supervisorInput.dataset.autoSaveSupervisor){
   }
  });
 }
-addMasterButton('supervisor','ŞEF',async()=>{
- const name=prompt('YENİ ŞANTİYE ŞEFİNİN ADI SOYADI:');if(!name||!name.trim())return;
- const clean=name.trim().toLocaleUpperCase('tr-TR');
- if(SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean))){$('supervisor').value=clean;return alert('BU ŞEF LİSTEDE ZATEN VAR.');}
- try{
-  await saveMasterRecord('icmal_supervisors',{name:clean,is_active:true});
-  SUPERVISOR_MASTER.push(clean);SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
-  $('supervisor').value=clean;$('supervisor').dispatchEvent(new Event('change',{bubbles:true}));
-  alert('ŞEF LİSTEYE EKLENDİ.');
- }catch(e){alert('ŞEF EKLENEMEDİ: '+e.message);}
-});
+// Yeni şef ekleme butonu kaldırıldı; şef listesi yönetim tarafından güncellenir.
 renderSiteSuggestions();
 function fillSupervisor(){}
 fillSupervisor();
