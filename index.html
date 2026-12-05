@@ -369,13 +369,15 @@ function attachMasterSearch(inputId,getItems){
  function draw(){
   const q=normalizeSearch(input.value);
   if(!q){close();return}
-  matches=[...new Set(getItems().filter(x=>normalizeSearch(x).includes(q)))].slice(0,30);
+  const items=[...new Set(getItems())];
+  if(items.some(x=>normalizeSearch(x)===q)){close();return}
+  matches=items.filter(x=>normalizeSearch(x).includes(q)).slice(0,30);
   menu.innerHTML='';
   matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});
   menu.hidden=!matches.length;
  }
  input.addEventListener('input',draw);
- input.addEventListener('focus',()=>{input.select();draw()});
+ input.addEventListener('focus',()=>{input.select();close()});
  input.addEventListener('keydown',e=>{
   if(menu.hidden)return;
   if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}
@@ -419,9 +421,10 @@ function attachMasterSearchElement(input,getItems){
  let matches=[],active=-1;
  const close=()=>{menu.hidden=true;active=-1};
  const draw=()=>{const q=input.value.trim().toLocaleLowerCase('tr-TR');if(!q){close();return}
- matches=[...new Set(getItems().filter(x=>String(x).toLocaleLowerCase('tr-TR').includes(q)))].slice(0,30);
+ const items=[...new Set(getItems())];if(items.some(x=>String(x).trim().toLocaleLowerCase('tr-TR')===q)){close();return}
+ matches=items.filter(x=>String(x).toLocaleLowerCase('tr-TR').includes(q)).slice(0,30);
  menu.innerHTML='';matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});menu.hidden=!matches.length};
- input.addEventListener('input',draw);input.addEventListener('focus',()=>{input.select();draw()});
+ input.addEventListener('input',draw);input.addEventListener('focus',()=>{input.select();close()});
  input.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}else if(e.key==='Enter'&&active>=0){e.preventDefault();input.value=matches[active];input.dispatchEvent(new Event('change',{bubbles:true}));close();return}else if(e.key==='Escape'){close();return}[...menu.children].forEach((b,i)=>b.style.background=i===active?'#eef4fa':'#fff')});
  input.addEventListener('blur',()=>setTimeout(close,150));
 }
