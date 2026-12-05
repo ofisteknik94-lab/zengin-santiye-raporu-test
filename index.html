@@ -139,6 +139,12 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 /* Site and supervisor search arrows: fixed center alignment */
 .master-search-wrap{position:relative!important;display:block!important;width:100%!important;min-width:0!important}
 .master-search-wrap>.master-search-arrow{position:absolute!important;top:50%!important;bottom:auto!important;right:4px!important;left:auto!important;transform:translateY(-50%)!important;width:36px!important;height:30px!important;min-height:30px!important;max-height:30px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;line-height:1!important;align-self:auto!important}
+
+/* Robust dropdown indicator: not a button, so global button styles cannot shift it */
+.master-search-wrap{position:relative!important;display:block!important;width:100%!important;min-width:0!important}
+.master-search-wrap>.master-search-input{width:100%!important;box-sizing:border-box!important;padding-right:42px!important}
+.master-search-wrap>.master-search-arrow{position:absolute!important;inset:0 0 0 auto!important;width:36px!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;margin:0!important;padding:0!important;transform:none!important;font:700 13px/1 system-ui!important;color:#173653!important;z-index:4!important}
+.master-search-wrap>.master-search-arrow::before{content:'▾'!important;display:block!important;line-height:1!important}
 </style>
 
 <style id="report-layout-v21">
@@ -400,11 +406,11 @@ document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type
 function attachMasterSearch(inputId,getItems){
  const input=$(inputId);if(!input||input.dataset.masterSearchBound)return;input.dataset.masterSearchBound='1';
  const wrap=document.createElement('div');wrap.className='master-search-wrap';wrap.style.cssText='position:relative;width:100%;min-width:0';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='44px';input.classList.add('master-search-input');
- const arrow=document.createElement('button');arrow.type='button';arrow.className='master-search-arrow';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');arrow.style.cssText='position:absolute!important;right:4px!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:30px!important;min-height:30px!important;max-height:30px!important;margin:0!important;padding:0!important;line-height:1!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:10!important;';wrap.appendChild(arrow);
+ const arrow=document.createElement('span');arrow.className='master-search-arrow';arrow.setAttribute('aria-hidden','true');wrap.appendChild(arrow);
  const menu=document.createElement('div');menu.style.cssText='display:none;position:absolute;z-index:99999;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:9px;box-shadow:0 8px 22px #0003';wrap.appendChild(menu);
  let matches=[],active=-1;function close(){menu.style.display='none';active=-1}
  function draw(all=false){const q=normalizeSearch(input.value),items=[...new Set((getItems()||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));matches=(all||!q?items:items.filter(x=>normalizeSearch(x).includes(q))).slice(0,150);menu.innerHTML='';matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-bottom:1px solid #edf0f3;background:#fff;color:#172b3a;font-size:14px;font-weight:600;cursor:pointer';b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});menu.style.display=matches.length?'block':'none'}
- arrow.addEventListener('mousedown',e=>e.preventDefault());arrow.addEventListener('click',()=>menu.style.display==='block'?close():draw(true));
+ /* Dropdown opens from input focus; arrow is a visual indicator only. */
  input.addEventListener('focus',()=>{input.select();draw(true)});input.addEventListener('input',()=>draw(false));
  input.addEventListener('keydown',e=>{if(menu.style.display!=='block')return;if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,matches.length-1)}else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0)}else if(e.key==='Enter'&&active>=0){e.preventDefault();input.value=matches[active];input.dispatchEvent(new Event('change',{bubbles:true}));close();return}else if(e.key==='Escape'){close();return}[...menu.children].forEach((b,i)=>b.style.background=i===active?'#eaf1f8':'#fff')});
  input.addEventListener('blur',()=>setTimeout(close,220));
