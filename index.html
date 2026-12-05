@@ -343,10 +343,15 @@ let SUPERVISOR_MASTER = [...new Set([...SITE_MASTER.map(x=>x.supervisor).filter(
 async function loadSharedMasterLists(){
  const h={'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY};
  const get=async t=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+t+'?select=*&is_active=eq.true&order=name',{headers:h});if(!r.ok)throw Error('Liste okunamadı: '+t);return r.json()};
- try{const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);if(ss.length)SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));if(sp.length)SUPERVISOR_MASTER=sp.map(x=>x.name);if(mm.length)MATERIAL_MASTER=mm.map(x=>x.name);if(uu.length)UNIT_MASTER=uu.map(x=>x.symbol||x.name)}catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
+ try{const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);if(ss.length)SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));if(sp.length)SUPERVISOR_MASTER=[...new Set([...SUPERVISOR_MASTER,...sp.map(x=>x.name)])];if(mm.length)MATERIAL_MASTER=mm.map(x=>x.name);if(uu.length)UNIT_MASTER=uu.map(x=>x.symbol||x.name)}catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
  if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)==='furkan kara'))SUPERVISOR_MASTER.push('FURKAN KARA');
   SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
-  try{await saveMasterRecord('icmal_supervisors',{name:'FURKAN KARA',is_active:true})}catch(e){console.warn('FURKAN KARA ortak listeye zaten ekli olabilir veya yazma izni yok; seçim listesinde yerel olarak kullanılabilir.',e)}
+  for(const name of ['CEM SARIGÖZ','EMRE KESKİN','MERT AKBULUT','FURKAN KARA']){
+  try{await fetch(SUPABASE_URL+'/rest/v1/icmal_supervisors?on_conflict=name',{
+   method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify({name,is_active:true})
+  })}catch(e){console.warn('Şef ortak listeye kaydedilemedi:',name,e)}
+ }
 }
 function renderSiteSuggestions(){}
 function renderMaterialSuggestions(){}
