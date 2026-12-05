@@ -129,6 +129,12 @@ input:not([type="date"]):not([type="time"]):not([type="number"]),textarea,select
 input::placeholder,textarea::placeholder{text-transform:uppercase}
 /* Searchable master-list suggestions */
 .master-search-wrap{position:relative}.master-search-menu{position:absolute;z-index:50;left:0;right:0;top:100%;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0f172a22}.master-search-menu button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:#fff;color:#172033;padding:10px 12px}.master-search-menu button:hover{background:#eef4fa}
+
+/* FIX: keep searchable dropdown arrow vertically centered on mobile */
+.master-search-wrap{position:relative!important;width:100%!important;min-width:0!important;display:block!important}
+.master-search-wrap>.master-search-input{display:block!important;width:100%!important;box-sizing:border-box!important;padding-right:46px!important}
+.master-search-wrap>.master-search-arrow{position:absolute!important;right:3px!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-height:0!important;max-height:38px!important;margin:0!important;padding:0!important;line-height:1!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:#173653!important;font-size:17px!important;z-index:5!important}
+@media(max-width:560px){.master-search-wrap>.master-search-arrow{top:50%!important;right:3px!important;height:34px!important;max-height:34px!important;width:34px!important}}
 </style>
 
 <style id="report-layout-v21">
@@ -389,8 +395,8 @@ function forceUppercase(input){if(!input||input.dataset.uppercaseBound)return;in
 document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type="number"]),textarea').forEach(forceUppercase);
 function attachMasterSearch(inputId,getItems){
  const input=$(inputId);if(!input||input.dataset.masterSearchBound)return;input.dataset.masterSearchBound='1';
- const wrap=document.createElement('div');wrap.style.cssText='position:relative;width:100%';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='42px';
- const arrow=document.createElement('button');arrow.type='button';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');arrow.style.cssText='position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;border:0;background:transparent;padding:8px 12px;cursor:pointer;font-size:18px';wrap.appendChild(arrow);
+ const wrap=document.createElement('div');wrap.className='master-search-wrap';wrap.style.cssText='position:relative;width:100%;min-width:0';input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='44px';input.classList.add('master-search-input');
+ const arrow=document.createElement('button');arrow.type='button';arrow.className='master-search-arrow';arrow.textContent='▾';arrow.setAttribute('aria-label','Listeyi aç');wrap.appendChild(arrow);
  const menu=document.createElement('div');menu.style.cssText='display:none;position:absolute;z-index:99999;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:#fff;border:1px solid #cbd5df;border-radius:9px;box-shadow:0 8px 22px #0003';wrap.appendChild(menu);
  let matches=[],active=-1;function close(){menu.style.display='none';active=-1}
  function draw(all=false){const q=normalizeSearch(input.value),items=[...new Set((getItems()||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));matches=(all||!q?items:items.filter(x=>normalizeSearch(x).includes(q))).slice(0,150);menu.innerHTML='';matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-bottom:1px solid #edf0f3;background:#fff;color:#172b3a;font-size:14px;font-weight:600;cursor:pointer';b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});menu.style.display=matches.length?'block':'none'}
