@@ -95,6 +95,9 @@ button:disabled{opacity:.55;cursor:wait}.note{display:block;color:var(--muted);f
 .form-row button{padding:9px 11px;background:#fbeceb;color:#9b3028}
 @media(max-width:560px){.form-row,.form-row.material-row{grid-template-columns:1fr 1fr}.form-row button{grid-column:2}}
 
+/* UPPERCASE ENTRY STYLE */
+input:not([type="date"]):not([type="time"]):not([type="number"]),textarea,select{text-transform:uppercase}
+input::placeholder,textarea::placeholder{text-transform:uppercase}
 /* Searchable master-list suggestions */
 .master-search-wrap{position:relative}.master-search-menu{position:absolute;z-index:50;left:0;right:0;top:100%;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0f172a22}.master-search-menu button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:#fff;color:#172033;padding:10px 12px}.master-search-menu button:hover{background:#eef4fa}
 </style>
@@ -130,7 +133,7 @@ button:disabled{opacity:.55;cursor:wait}.note{display:block;color:var(--muted);f
 <h2>Günlük rapor oluştur</h2>
 <div id="status">Rapor hazırlanıyor...</div>
 <div class="row">
- <div><label for="site">Şantiye / Proje adı *</label><input id="site" list="siteSuggestions" placeholder="Şantiye adını yazın (örn. şeh)" autocomplete="off"><datalist id="siteSuggestions"><option value="İLK İNŞAAT VYENİKONAK PROJESİ">İLK İNŞAAT VYENİKONAK PROJESİ</option><option value="BRİSA FABRİKA ÇATI">BRİSA FABRİKA ÇATI</option><option value="İSTANBUL KÜLTÜR ÜNİVERSİTESİ">İSTANBUL KÜLTÜR ÜNİVERSİTESİ</option><option value="KOCAELİ VERGİ DAİRESİ">KOCAELİ VERGİ DAİRESİ</option><option value="MİAMARİN PROJESİ">MİAMARİN PROJESİ</option><option value="GAZİEMİR BELEDİYESİ">GAZİEMİR BELEDİYESİ</option><option value="POLAT LEVENT EXCLUSIVE PROJESİ">POLAT LEVENT EXCLUSIVE PROJESİ</option><option value="YUNUSOĞLU LOC&#x27;ALSANCAK">YUNUSOĞLU LOC&#x27;ALSANCAK</option><option value="Gİ KOCAELİ ŞEHİR HASTANESİ İŞLETME">Gİ KOCAELİ ŞEHİR HASTANESİ İŞLETME</option><option value="MATT YAPI IDC CENTER">MATT YAPI IDC CENTER</option><option value="ULUER MİMARLIK KARTEPE VİLLA">ULUER MİMARLIK KARTEPE VİLLA</option><option value="VEM İLAÇ">VEM İLAÇ</option><option value="VAKIFLAR PROJESİ M.SALİH">VAKIFLAR PROJESİ M.SALİH</option><option value="EDA GÜRKAN DEĞİRMENDERE OKUL">EDA GÜRKAN DEĞİRMENDERE OKUL</option><option value="MOD İSKELE FABRİKA PROJESİ">MOD İSKELE FABRİKA PROJESİ</option><option value="TEKNİK YAPI EVORA (ARSLANOĞLU) + HALK GYO ORTAKLIĞI">TEKNİK YAPI EVORA (ARSLANOĞLU) + HALK GYO ORTAKLIĞI</option><option value="41 BURDA LACOSTE MAĞAZA">41 BURDA LACOSTE MAĞAZA</option><option value="AZUR VİLLALARI">AZUR VİLLALARI</option><option value="OLAY YAPI KOÇAL VİLLALARI">OLAY YAPI KOÇAL VİLLALARI</option><option value="SERKAN KARABULUT TEKART KARLAS…">SERKAN KARABULUT TEKART KARLAS…</option><option value="DÜZCE NAMET UPEND">DÜZCE NAMET UPEND</option><option value="UPEND KYR ADA TİCARET MERKEZİ">UPEND KYR ADA TİCARET MERKEZİ</option><option value="PEKDEMİR SEMT KOCAELİ">PEKDEMİR SEMT KOCAELİ</option><option value="UMUTAY İNŞAAT ÇATI">UMUTAY İNŞAAT ÇATI</option><option value="DURBAY - TEKNİK YAPI DİVAN İZMİR">DURBAY - TEKNİK YAPI DİVAN İZMİR</option><option value="GÜÇLÜ YUNUSOĞLU İNŞAAT">GÜÇLÜ YUNUSOĞLU İNŞAAT</option><option value="GÖZDE GRUP TRT ALSANCAK">GÖZDE GRUP TRT ALSANCAK</option><option value="KUŞADASI RENSA İNŞAAT">KUŞADASI RENSA İNŞAAT</option><option value="İZMİR ŞEHİR HASTANESİ">İZMİR ŞEHİR HASTANESİ</option><option value="MARMARİS GÜLSAN + VLM4">MARMARİS GÜLSAN + VLM4</option><option value="UCR TRAKYA OTOMOTİV SKODA">UCR TRAKYA OTOMOTİV SKODA</option><option value="EQUINIX VERİ MERKEZİ SERBAN">EQUINIX VERİ MERKEZİ SERBAN</option><option value="İŞ GYO MİSEK TUZLA PROJESİ">İŞ GYO MİSEK TUZLA PROJESİ</option><option value="HF MİMARLIK İTO TAŞHAN ENJEKSİYON">HF MİMARLIK İTO TAŞHAN ENJEKSİYON</option><option value="CONSER A ZEKERİYAKÖY">CONSER A ZEKERİYAKÖY</option><option value="HF MİMARLIK SİRKECİ OTEL PROJESİ">HF MİMARLIK SİRKECİ OTEL PROJESİ</option><option value="MONDELEZ FABRİKA ÇATI">MONDELEZ FABRİKA ÇATI</option><option value="TEKYOL ASAŞ 150 MN PROJESİ">TEKYOL ASAŞ 150 MN PROJESİ</option><option value="PEKİNTAŞ FABRİKA ÇATI PROJESİ">PEKİNTAŞ FABRİKA ÇATI PROJESİ</option><option value="İLYAS KARAMAN VEZİRÇİFTLİĞİ ÇATI">İLYAS KARAMAN VEZİRÇİFTLİĞİ ÇATI</option><option value="YUNUSOĞLU DIAMOND MOBİLYA">YUNUSOĞLU DIAMOND MOBİLYA</option><option value="ASAŞ SU DEPOSU VE ÇATI">ASAŞ SU DEPOSU VE ÇATI</option><option value="KREATİF MİMARLIK AGM ÇATI PROJESİ">KREATİF MİMARLIK AGM ÇATI PROJESİ</option><option value="TAKSİM 360 GAP İNŞAAT">TAKSİM 360 GAP İNŞAAT</option><option value="NUROL NESTLE">NUROL NESTLE</option><option value="AK MİMARİ MAKYAY">AK MİMARİ MAKYAY</option><option value="İTO ALKATAŞ PROJESİ">İTO ALKATAŞ PROJESİ</option><option value="İŞ BANKASI ORTACA ŞUBE">İŞ BANKASI ORTACA ŞUBE</option><option value="AKIŞ ASANSÖR">AKIŞ ASANSÖR</option><option value="SERBAN İZMİR VODAFONE RED PROJESİ">SERBAN İZMİR VODAFONE RED PROJESİ</option><option value="KUŞADASI SITAR İNŞAAT">KUŞADASI SITAR İNŞAAT</option><option value="GARDENIA PROJESİ">GARDENIA PROJESİ</option><option value="SERVİS 360 TAMİRAT İŞİ">SERVİS 360 TAMİRAT İŞİ</option><option value="FOOWO KAFE">FOOWO KAFE</option><option value="İŞ BANKASI BODRUM ŞUBESİ">İŞ BANKASI BODRUM ŞUBESİ</option><option value="İŞ BANKASI İZMİR VE ALSANCAK ŞUBE">İŞ BANKASI İZMİR VE ALSANCAK ŞUBE</option><option value="PEKDEMİR ÇARŞI İŞ MERKEZİ">PEKDEMİR ÇARŞI İŞ MERKEZİ</option><option value="YILŞAR İNŞAAT YUVACIK PERDE">YILŞAR İNŞAAT YUVACIK PERDE</option><option value="YUNUSOĞLU SARNIÇ VE SAHİLEVLERİ">YUNUSOĞLU SARNIÇ VE SAHİLEVLERİ</option><option value="ZERAY SATIŞ OFİSİ ÇATI">ZERAY SATIŞ OFİSİ ÇATI</option><option value="İTO LİMANHAN ÇATI TADİLAT">İTO LİMANHAN ÇATI TADİLAT</option><option value="KOTAN DELUXE SİTESİ">KOTAN DELUXE SİTESİ</option><option value="EGDAŞ TAMİRAT">EGDAŞ TAMİRAT</option><option value="APERTA NATO LANDCOM İZMİR">APERTA NATO LANDCOM İZMİR</option><option value="HAVELSAN UFAK İŞ">HAVELSAN UFAK İŞ</option></datalist></div>
+ <div><label for="site">Şantiye / Proje adı *</label><input id="site" list="siteSuggestions" placeholder="ŞANTİYE ADINI YAZIN" autocomplete="off"><datalist id="siteSuggestions"><option value="İLK İNŞAAT VYENİKONAK PROJESİ">İLK İNŞAAT VYENİKONAK PROJESİ</option><option value="BRİSA FABRİKA ÇATI">BRİSA FABRİKA ÇATI</option><option value="İSTANBUL KÜLTÜR ÜNİVERSİTESİ">İSTANBUL KÜLTÜR ÜNİVERSİTESİ</option><option value="KOCAELİ VERGİ DAİRESİ">KOCAELİ VERGİ DAİRESİ</option><option value="MİAMARİN PROJESİ">MİAMARİN PROJESİ</option><option value="GAZİEMİR BELEDİYESİ">GAZİEMİR BELEDİYESİ</option><option value="POLAT LEVENT EXCLUSIVE PROJESİ">POLAT LEVENT EXCLUSIVE PROJESİ</option><option value="YUNUSOĞLU LOC&#x27;ALSANCAK">YUNUSOĞLU LOC&#x27;ALSANCAK</option><option value="Gİ KOCAELİ ŞEHİR HASTANESİ İŞLETME">Gİ KOCAELİ ŞEHİR HASTANESİ İŞLETME</option><option value="MATT YAPI IDC CENTER">MATT YAPI IDC CENTER</option><option value="ULUER MİMARLIK KARTEPE VİLLA">ULUER MİMARLIK KARTEPE VİLLA</option><option value="VEM İLAÇ">VEM İLAÇ</option><option value="VAKIFLAR PROJESİ M.SALİH">VAKIFLAR PROJESİ M.SALİH</option><option value="EDA GÜRKAN DEĞİRMENDERE OKUL">EDA GÜRKAN DEĞİRMENDERE OKUL</option><option value="MOD İSKELE FABRİKA PROJESİ">MOD İSKELE FABRİKA PROJESİ</option><option value="TEKNİK YAPI EVORA (ARSLANOĞLU) + HALK GYO ORTAKLIĞI">TEKNİK YAPI EVORA (ARSLANOĞLU) + HALK GYO ORTAKLIĞI</option><option value="41 BURDA LACOSTE MAĞAZA">41 BURDA LACOSTE MAĞAZA</option><option value="AZUR VİLLALARI">AZUR VİLLALARI</option><option value="OLAY YAPI KOÇAL VİLLALARI">OLAY YAPI KOÇAL VİLLALARI</option><option value="SERKAN KARABULUT TEKART KARLAS…">SERKAN KARABULUT TEKART KARLAS…</option><option value="DÜZCE NAMET UPEND">DÜZCE NAMET UPEND</option><option value="UPEND KYR ADA TİCARET MERKEZİ">UPEND KYR ADA TİCARET MERKEZİ</option><option value="PEKDEMİR SEMT KOCAELİ">PEKDEMİR SEMT KOCAELİ</option><option value="UMUTAY İNŞAAT ÇATI">UMUTAY İNŞAAT ÇATI</option><option value="DURBAY - TEKNİK YAPI DİVAN İZMİR">DURBAY - TEKNİK YAPI DİVAN İZMİR</option><option value="GÜÇLÜ YUNUSOĞLU İNŞAAT">GÜÇLÜ YUNUSOĞLU İNŞAAT</option><option value="GÖZDE GRUP TRT ALSANCAK">GÖZDE GRUP TRT ALSANCAK</option><option value="KUŞADASI RENSA İNŞAAT">KUŞADASI RENSA İNŞAAT</option><option value="İZMİR ŞEHİR HASTANESİ">İZMİR ŞEHİR HASTANESİ</option><option value="MARMARİS GÜLSAN + VLM4">MARMARİS GÜLSAN + VLM4</option><option value="UCR TRAKYA OTOMOTİV SKODA">UCR TRAKYA OTOMOTİV SKODA</option><option value="EQUINIX VERİ MERKEZİ SERBAN">EQUINIX VERİ MERKEZİ SERBAN</option><option value="İŞ GYO MİSEK TUZLA PROJESİ">İŞ GYO MİSEK TUZLA PROJESİ</option><option value="HF MİMARLIK İTO TAŞHAN ENJEKSİYON">HF MİMARLIK İTO TAŞHAN ENJEKSİYON</option><option value="CONSER A ZEKERİYAKÖY">CONSER A ZEKERİYAKÖY</option><option value="HF MİMARLIK SİRKECİ OTEL PROJESİ">HF MİMARLIK SİRKECİ OTEL PROJESİ</option><option value="MONDELEZ FABRİKA ÇATI">MONDELEZ FABRİKA ÇATI</option><option value="TEKYOL ASAŞ 150 MN PROJESİ">TEKYOL ASAŞ 150 MN PROJESİ</option><option value="PEKİNTAŞ FABRİKA ÇATI PROJESİ">PEKİNTAŞ FABRİKA ÇATI PROJESİ</option><option value="İLYAS KARAMAN VEZİRÇİFTLİĞİ ÇATI">İLYAS KARAMAN VEZİRÇİFTLİĞİ ÇATI</option><option value="YUNUSOĞLU DIAMOND MOBİLYA">YUNUSOĞLU DIAMOND MOBİLYA</option><option value="ASAŞ SU DEPOSU VE ÇATI">ASAŞ SU DEPOSU VE ÇATI</option><option value="KREATİF MİMARLIK AGM ÇATI PROJESİ">KREATİF MİMARLIK AGM ÇATI PROJESİ</option><option value="TAKSİM 360 GAP İNŞAAT">TAKSİM 360 GAP İNŞAAT</option><option value="NUROL NESTLE">NUROL NESTLE</option><option value="AK MİMARİ MAKYAY">AK MİMARİ MAKYAY</option><option value="İTO ALKATAŞ PROJESİ">İTO ALKATAŞ PROJESİ</option><option value="İŞ BANKASI ORTACA ŞUBE">İŞ BANKASI ORTACA ŞUBE</option><option value="AKIŞ ASANSÖR">AKIŞ ASANSÖR</option><option value="SERBAN İZMİR VODAFONE RED PROJESİ">SERBAN İZMİR VODAFONE RED PROJESİ</option><option value="KUŞADASI SITAR İNŞAAT">KUŞADASI SITAR İNŞAAT</option><option value="GARDENIA PROJESİ">GARDENIA PROJESİ</option><option value="SERVİS 360 TAMİRAT İŞİ">SERVİS 360 TAMİRAT İŞİ</option><option value="FOOWO KAFE">FOOWO KAFE</option><option value="İŞ BANKASI BODRUM ŞUBESİ">İŞ BANKASI BODRUM ŞUBESİ</option><option value="İŞ BANKASI İZMİR VE ALSANCAK ŞUBE">İŞ BANKASI İZMİR VE ALSANCAK ŞUBE</option><option value="PEKDEMİR ÇARŞI İŞ MERKEZİ">PEKDEMİR ÇARŞI İŞ MERKEZİ</option><option value="YILŞAR İNŞAAT YUVACIK PERDE">YILŞAR İNŞAAT YUVACIK PERDE</option><option value="YUNUSOĞLU SARNIÇ VE SAHİLEVLERİ">YUNUSOĞLU SARNIÇ VE SAHİLEVLERİ</option><option value="ZERAY SATIŞ OFİSİ ÇATI">ZERAY SATIŞ OFİSİ ÇATI</option><option value="İTO LİMANHAN ÇATI TADİLAT">İTO LİMANHAN ÇATI TADİLAT</option><option value="KOTAN DELUXE SİTESİ">KOTAN DELUXE SİTESİ</option><option value="EGDAŞ TAMİRAT">EGDAŞ TAMİRAT</option><option value="APERTA NATO LANDCOM İZMİR">APERTA NATO LANDCOM İZMİR</option><option value="HAVELSAN UFAK İŞ">HAVELSAN UFAK İŞ</option></datalist></div>
  <div><label for="date">Rapor tarihi *</label><input id="date" type="date"></div>
 </div>
 <label for="supervisor">Şantiye şefi</label><select id="supervisor"><option value="">Şantiye şefi seçin</option></select>
@@ -359,6 +362,9 @@ function renderMaterialSuggestions(){
  const list=$('materialSuggestions'); if(!list)return;
  list.innerHTML=MATERIAL_MASTER.map(x=>`<option value="${String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></option>`).join('');
 }
+function normalizeSearch(value){return String(value||'').trim().toLocaleLowerCase('tr-TR');}
+function forceUppercase(input){if(!input||input.dataset.uppercaseBound)return;input.dataset.uppercaseBound='1';input.addEventListener('input',()=>{const pos=input.selectionStart;const upper=input.value.toLocaleUpperCase('tr-TR');if(input.value!==upper){input.value=upper;try{input.setSelectionRange(pos,pos)}catch(e){}}});}
+document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type="number"]),textarea').forEach(forceUppercase);
 function attachMasterSearch(inputId,getItems){
  const input=$(inputId); if(!input)return;
  const wrap=document.createElement('div');wrap.className='master-search-wrap';
@@ -367,9 +373,9 @@ function attachMasterSearch(inputId,getItems){
  let matches=[],active=-1;
  function close(){menu.hidden=true;active=-1}
  function draw(){
-  const q=input.value.trim().toLocaleLowerCase('tr-TR');
+  const q=normalizeSearch(input.value);
   if(!q){close();return}
-  matches=[...new Set(getItems().filter(x=>String(x).toLocaleLowerCase('tr-TR').includes(q)))].slice(0,30);
+  matches=[...new Set(getItems().filter(x=>normalizeSearch(x).includes(q)))].slice(0,30);
   menu.innerHTML='';
   matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('mousedown',e=>{e.preventDefault();input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close()});menu.appendChild(b)});
   menu.hidden=!matches.length;
@@ -399,14 +405,14 @@ renderMaterialSuggestions();
 loadSharedMasterLists();
 function addPersonRow(){
  const wrap=document.createElement('div'); wrap.className='form-row person-row';
- wrap.innerHTML=`<div><label>Ad Soyad</label><input class="person-name" placeholder="Personel adı"></div>
+ wrap.innerHTML=`<div><label>Ad Soyad</label><input class="person-name" placeholder="PERSONEL ADI"></div>
  <div><label>Başlangıç</label><input class="person-start" type="time" value="08:00"></div>
  <div><label>Bitiş</label><input class="person-end" type="time" value="17:00"></div>
  <div><label>Yevmiye</label><select class="person-wage"><option value="">Seçin</option><option value="1">1,00</option><option value="0.5">0,50</option></select></div>
  <button type="button" aria-label="Satırı kaldır">Sil</button>`;
  const start=wrap.querySelector('.person-start'),end=wrap.querySelector('.person-end'),wage=wrap.querySelector('.person-wage');
- function infer(){const a=start.value,b=end.value; wage.value=''; if(a==='08:00'&&b==='17:00')wage.value='1';else if(a==='08:00'&&b==='15:00')wage.value='1';else if((a==='08:00'&&b==='12:00')||(a==='12:00'&&b==='17:00'))wage.value='0.5';updatePersonTotals();}
- start.addEventListener('change',infer);end.addEventListener('change',infer);wage.addEventListener('change',updatePersonTotals);
+ function infer(){const a=start.value,b=end.value;if(a==='08:00'&&b==='17:00')wage.value='1';else if((a==='08:00'&&b==='12:00')||(a==='12:00'&&b==='17:00'))wage.value='0.5';else wage.value='';updatePersonTotals();}
+ start.addEventListener('change',infer);end.addEventListener('change',infer);wage.addEventListener('change',updatePersonTotals);infer();
  wrap.querySelector('button').onclick=()=>{wrap.remove();updatePersonTotals();};
  $('personRows').appendChild(wrap);updatePersonTotals();
 }
@@ -432,12 +438,13 @@ function attachMasterSearchElement(input,getItems){
 function addMaterialRow(){
  const wrap=document.createElement('div');wrap.className='form-row material-row';
  const units=UNIT_MASTER.map(x=>`<option>${x}</option>`).join('');
- wrap.innerHTML=`<div><label>Malzeme</label><input class="material-name" list="materialSuggestions" placeholder="Malzeme ara (örn. 645)" autocomplete="off"></div>
+ wrap.innerHTML=`<div><label>Malzeme</label><input class="material-name" list="materialSuggestions" placeholder="MALZEME ADI YAZIN" autocomplete="off"></div>
  <div><label>Birim</label><select class="material-unit">${units}</select></div>
  <div><label>Miktar</label><input class="material-qty" type="number" min="0" step="0.01" placeholder="0"></div>
  <button type="button">Sil</button>`;
  wrap.querySelector('button').onclick=()=>wrap.remove();
  $('materialRows').appendChild(wrap);
+  forceUppercase(wrap.querySelector('.material-name'));
  attachMasterSearchElement(wrap.querySelector('.material-name'),()=>MATERIAL_MASTER);
 }
 $('addPerson').onclick=addPersonRow;$('addMaterial').onclick=addMaterialRow;
@@ -445,13 +452,13 @@ addPersonRow();addPersonRow();addPersonRow();
 addMaterialRow();addMaterialRow();addMaterialRow();
 function getStructuredData(){
  const people=[...document.querySelectorAll('.person-row')].map(r=>({
-  name:r.querySelector('.person-name').value.trim(),
+  name:r.querySelector('.person-name').value.trim().toLocaleUpperCase('tr-TR'),
   start:r.querySelector('.person-start').value,
   end:r.querySelector('.person-end').value,
   yevmiye:Number(r.querySelector('.person-wage').value||0)
  })).filter(x=>x.name);
  const materials=[...document.querySelectorAll('.material-row')].map(r=>({
-  name:r.querySelector('.material-name').value==='__other'?r.querySelector('.material-other').value.trim():r.querySelector('.material-name').value,
+  name:(r.querySelector('.material-name').value==='__other'?r.querySelector('.material-other').value.trim():r.querySelector('.material-name').value).toLocaleUpperCase('tr-TR'),
   unit:r.querySelector('.material-unit').value,
   quantity:Number(r.querySelector('.material-qty').value||0)
  })).filter(x=>x.name&&x.quantity>0);
@@ -459,7 +466,7 @@ function getStructuredData(){
 }
 
 $('makePdf').onclick=async()=>{
- const site=$('site').value.trim(),date=$('date').value,structured=getStructuredData(),photos=photoSlots.map(x=>x.data).filter(Boolean);
+ const site=$('site').value.trim().toLocaleUpperCase('tr-TR'),date=$('date').value,structured=getStructuredData(),photos=photoSlots.map(x=>x.data).filter(Boolean);
  const workers=structured.people.map(x=>`${x.name} | ${x.start}-${x.end} | ${x.yevmiye.toFixed(2)} yevmiye`).join('\\n');
  const materials=structured.materials.map(x=>`${x.name} – ${x.quantity} ${x.unit}`).join('\\n');
  if(!site||!date||!structured.people.length||!structured.materials.length){showStatus('Lütfen şantiye, tarih, en az bir personel ve en az bir malzeme girin.');return}
