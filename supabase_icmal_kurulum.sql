@@ -265,3 +265,27 @@ on conflict(name) do update set is_active=true;
 insert into public.icmal_units(name,symbol) values
 ('RULO','RULO'),('KG','KG'),('LİTRE','LİTRE'),('M²','M²'),('M³','M³'),('ADET','ADET'),('PAKET','PAKET'),('TORBA','TORBA'),('METRE','METRE'),('KUTU','KUTU')
 on conflict(name) do update set symbol=excluded.symbol,is_active=true;
+
+
+-- Yalnızca yönetici hesabı (ofisteknik94@gmail.com) rapor düzenleyebilir ve silebilir.
+do $$ begin
+ create policy "icmal admin update reports" on public.icmal_reports
+ for update to authenticated
+ using ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com')
+ with check ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com');
+exception when duplicate_object then null; end $$;
+do $$ begin
+ create policy "icmal admin delete reports" on public.icmal_reports
+ for delete to authenticated
+ using ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com');
+exception when duplicate_object then null; end $$;
+do $$ begin
+ create policy "icmal admin delete personnel" on public.icmal_report_personnel
+ for delete to authenticated
+ using ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com');
+exception when duplicate_object then null; end $$;
+do $$ begin
+ create policy "icmal admin delete materials" on public.icmal_report_materials
+ for delete to authenticated
+ using ((auth.jwt()->>'email') = 'ofisteknik94@gmail.com');
+exception when duplicate_object then null; end $$;
