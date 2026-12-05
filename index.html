@@ -421,6 +421,26 @@ addMasterButton('site','ŞANTİYE',async()=>{
   alert('ŞANTİYE LİSTEYE EKLENDİ.');
  }catch(e){alert('ŞANTİYE EKLENEMEDİ: '+e.message);}
 });
+// Şef alanına yeni bir isim elle yazılıp alandan çıkıldığında ortak listeye otomatik kaydet.
+const supervisorInput=$('supervisor');
+if(supervisorInput && !supervisorInput.dataset.autoSaveSupervisor){
+ supervisorInput.dataset.autoSaveSupervisor='1';
+ supervisorInput.addEventListener('blur',async()=>{
+  const clean=supervisorInput.value.trim().toLocaleUpperCase('tr-TR');
+  if(!clean || SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean)))return;
+  try{
+   await saveMasterRecord('icmal_supervisors',{name:clean,is_active:true});
+   if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean))){
+    SUPERVISOR_MASTER.push(clean);
+    SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
+   }
+   supervisorInput.value=clean;
+  }catch(e){
+   console.error('Yeni şef ortak listeye kaydedilemedi:',e);
+   alert('ŞEF LİSTEYE KAYDEDİLEMEDİ. İNTERNET BAĞLANTISINI KONTROL EDİP TEKRAR DENE.');
+  }
+ });
+}
 addMasterButton('supervisor','ŞEF',async()=>{
  const name=prompt('YENİ ŞANTİYE ŞEFİNİN ADI SOYADI:');if(!name||!name.trim())return;
  const clean=name.trim().toLocaleUpperCase('tr-TR');
