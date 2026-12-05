@@ -432,7 +432,7 @@ function addMasterButton(inputId,label,onAdd){
  const input=$(inputId);if(!input)return;
  const button=document.createElement('button');button.type='button';button.className='secondary';
  button.textContent='+ YENİ '+label+' EKLE';button.style.marginTop='6px';button.style.padding='8px 10px';button.style.fontSize='12px';
- input.parentNode.insertBefore(button,input.nextSibling);
+ const fieldWrap=input.closest('.master-search-wrap')||input;fieldWrap.parentNode.insertBefore(button,fieldWrap.nextSibling);
  button.addEventListener('click',onAdd);
 }
 addMasterButton('site','ŞANTİYE',async()=>{
