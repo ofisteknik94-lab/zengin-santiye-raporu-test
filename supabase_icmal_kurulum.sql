@@ -115,3 +115,25 @@ $$;
 
 revoke all on function public.upsert_daily_report_details(text,date,text,text,jsonb,jsonb,integer) from public;
 grant execute on function public.upsert_daily_report_details(text,date,text,text,jsonb,jsonb,integer) to anon, authenticated;
+
+
+-- İcmal ekranının günlük kayıtları okuyabilmesi için test ortamı okuma yetkileri.
+-- Yazma işlemleri yalnızca yukarıdaki SECURITY DEFINER RPC üzerinden yapılır.
+grant select on public.icmal_reports to anon, authenticated;
+grant select on public.icmal_report_personnel to anon, authenticated;
+grant select on public.icmal_report_materials to anon, authenticated;
+
+do $$ begin
+  create policy "test read icmal reports" on public.icmal_reports
+    for select to anon, authenticated using (true);
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "test read icmal personnel" on public.icmal_report_personnel
+    for select to anon, authenticated using (true);
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "test read icmal materials" on public.icmal_report_materials
+    for select to anon, authenticated using (true);
+exception when duplicate_object then null; end $$;
