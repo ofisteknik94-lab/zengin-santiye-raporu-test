@@ -1,13 +1,75 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Günlük Rapor | Zengin İzolasyon</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172534;font:15px system-ui}header{background:#173653;color:white;padding:18px 22px}main{max-width:950px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid #dce4eb;border-radius:12px;padding:20px;margin-bottom:14px}h1{font-size:21px;margin:0 0 5px}h2{font-size:17px;margin:0 0 14px}.muted{color:#647586;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{padding:10px;border:1px solid #e2e8ee;border-radius:8px;margin:6px 0}.item b{display:block;color:#173653}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:8px;padding:10px 14px;background:#173653;color:#fff;font-weight:700;cursor:pointer}.danger{background:#a83d37}@media(max-width:600px){.panel{padding:14px}}</style><script src="./auth.js"></script></head><body><header><h1>ZENGİN İZOLASYON · GÜNLÜK RAPOR</h1><a href="./icmal.html" style="color:white">← Aylık İcmal'e dön</a></header><main><div id="status" class="panel">Rapor yükleniyor…</div><section id="content" hidden></section></main><script>
-const URL='https://lzhbzbsksojknkxyzkxe.supabase.co',KEY='sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN';
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Günlük Rapor Düzenle | Zengin İzolasyon</title>
+<style>
+:root{--navy:#173653;--line:#dce4eb;--muted:#647586;--bg:#f2f5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172534;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:18px 22px}header a{color:white}
+main{max-width:950px;margin:20px auto;padding:0 14px 40px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 5px}h2{font-size:17px;margin:0 0 12px}.muted{font-size:12px;color:var(--muted);line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select{width:100%;font:inherit;border:1px solid #cbd6df;border-radius:9px;padding:11px;background:#fff;color:#172534}
+.grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.entry{display:grid;grid-template-columns:1.5fr 1fr 1fr .8fr auto;gap:8px;align-items:end;border:1px solid #e1e8ee;border-radius:10px;padding:10px;margin:8px 0;background:#f9fbfc}
+.entry.material{grid-template-columns:1.5fr .8fr .8fr auto}
+.entry label{font-size:11px;margin:0 0 4px}.entry input{padding:9px;min-width:0}
+button{border:0;border-radius:9px;padding:11px 14px;font:700 14px system-ui;cursor:pointer}
+.primary{background:var(--navy);color:white}.secondary{background:#eaf0f5;color:var(--navy);margin-top:8px}.danger{background:#fbeceb;color:#96372f}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{min-width:150px}
+#status{padding:12px;border-radius:9px;background:#edf3f8;margin-bottom:12px}.hidden{display:none!important}
+.notice{padding:11px 12px;background:#fff8e8;border:1px solid #f0dfb6;border-radius:9px;color:#76551b;font-size:12px;line-height:1.5}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.entry,.entry.material{grid-template-columns:1fr 1fr}.entry>div:first-child{grid-column:1/-1}.entry button{grid-column:1/-1}.panel{padding:13px}}
+</style>
+<script src="./auth.js"></script>
+</head>
+<body>
+<header><h1>ZENGİN İZOLASYON · GÜNLÜK RAPOR</h1><a href="./icmal.html">← Aylık İcmal'e dön</a></header>
+<main>
+<div id="status">Rapor yükleniyor…</div>
+<div id="editor" class="hidden">
+<section class="panel">
+<h2>Rapor bilgileri</h2>
+<div class="grid">
+<div><label for="site">Şantiye / Proje adı</label><input id="site" list="siteOptions"></div>
+<div><label for="date">Rapor tarihi</label><input id="date" type="date"></div>
+<div><label for="supervisor">Şantiye şefi</label><input id="supervisor" list="supervisorOptions"></div>
+</div>
+<datalist id="siteOptions"></datalist><datalist id="supervisorOptions"></datalist>
+</section>
+<section class="panel">
+<h2>Personel bilgileri</h2><p class="muted">Şefin rapor formundaki gibi her personeli ayrı satırda düzenleyebilirsiniz.</p>
+<div id="people"></div><button type="button" class="secondary" id="addPerson">＋ Personel ekle</button>
+</section>
+<section class="panel">
+<h2>Kullanılan malzemeler</h2><p class="muted">Malzeme, birim ve miktar bilgilerini düzenleyebilir; satır ekleyip silebilirsiniz.</p>
+<div id="materials"></div><button type="button" class="secondary" id="addMaterial">＋ Malzeme ekle</button>
+</section>
+<div class="notice">Bilgi: Mevcut kayıt yapısında şeflerin eklediği fotoğrafların kendisi değil, yalnızca fotoğraf adedi saklanıyor. Bu nedenle eski fotoğraflar bu ekranda yeniden yüklenemez; mevcut rapor fotoğrafları silinmeden korunur.</div>
+<section class="panel actions">
+<button class="primary" id="save">Değişiklikleri kaydet</button>
+<button class="danger" id="delete">Raporu tamamen sil</button>
+<button class="secondary" onclick="location.href='./icmal.html'">Vazgeç</button>
+</section>
+</div>
+</main>
+<script>
+const SUPABASE_URL='https://lzhbzbsksojknkxyzkxe.supabase.co';
+const KEY='sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN';
+const $=id=>document.getElementById(id);
+const reportId=new URLSearchParams(location.search).get('id');
+let report=null,people=[],materials=[];
 let headers={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
-async function api(path,opts={}){const r=await fetch(URL+'/rest/v1/'+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok)throw Error((await r.text()).slice(0,400));return r.status===204?[]:r.json()}
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const id=new URLSearchParams(location.search).get('id');let report,people=[],materials=[];
-async function load(){try{await window.zenginAuth.requireUser();headers=window.zenginAuth.headers();if(!id)throw Error('Rapor kimliği bulunamadı.');[report]=await api('icmal_reports?select=*&id=eq.'+encodeURIComponent(id));if(!report)throw Error('Rapor bulunamadı veya erişim izniniz yok.');[people,materials]=await Promise.all([api('icmal_report_personnel?select=*&report_id=eq.'+encodeURIComponent(id)),api('icmal_report_materials?select=*&report_id=eq.'+encodeURIComponent(id))]);render()}catch(e){document.getElementById('status').textContent='Hata: '+e.message}}
-function render(){document.getElementById('status').hidden=true;const c=document.getElementById('content');c.hidden=false;c.innerHTML='<section class="panel"><h2>'+esc(report.site_name)+'</h2><div class="grid"><div class="item"><b>Rapor tarihi</b>'+esc(report.report_date)+'</div><div class="item"><b>Şantiye şefi</b>'+esc(report.supervisor_name||'—')+'</div><div class="item"><b>Personel</b>'+people.length+' kişi · '+people.reduce((s,p)=>s+Number(p.yevmiye||0),0).toLocaleString('tr-TR')+' yevmiye</div></div><div class="actions"><button onclick="editReport()">Raporu düzenle</button><button class="danger" onclick="deleteReport()">Raporu sil</button></div></section><section class="panel"><h2>Personel bilgileri</h2>'+(people.length?people.map(p=>'<div class="item"><b>'+esc(p.person_name)+'</b>'+esc(p.start_time||'')+' – '+esc(p.end_time||'')+' · '+esc(p.yevmiye)+' yevmiye</div>').join(''):'Personel kaydı yok')+'</section><section class="panel"><h2>Kullanılan malzemeler</h2>'+(materials.length?materials.map(m=>'<div class="item"><b>'+esc(m.material_name)+'</b>'+esc(m.quantity)+' '+esc(m.unit_name)+'</div>').join(''):'Malzeme kaydı yok')+'</section>'}
-window.editReport=async()=>{const site=prompt('Şantiye adı:',report.site_name);if(site===null)return;const date=prompt('Rapor tarihi (YYYY-AA-GG):',report.report_date);if(date===null)return;const supervisor=prompt('Şantiye şefi:',report.supervisor_name||'');if(supervisor===null)return;const pj=prompt('Personel listesi (JSON):',JSON.stringify(people.map(p=>({name:p.person_name,start:p.start_time||'',end:p.end_time||'',yevmiye:Number(p.yevmiye)})),null,2));if(pj===null)return;const mj=prompt('Malzeme listesi (JSON):',JSON.stringify(materials.map(m=>({name:m.material_name,quantity:Number(m.quantity),unit:m.unit_name})),null,2));if(mj===null)return;try{const p=JSON.parse(pj),m=JSON.parse(mj);if(!Array.isArray(p)||!Array.isArray(m))throw Error('Listeler dizi olmalıdır.');const response=await fetch(URL+'/rest/v1/rpc/upsert_daily_report_details',{method:'POST',headers,body:JSON.stringify({p_report_key:report.report_key,p_report_date:date,p_site_name:site,p_supervisor_name:supervisor,p_people:p,p_materials:m,p_photo_count:report.photo_count||0})});if(!response.ok)throw Error((await response.text()).slice(0,350));await api('icmal_reports?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({report_date:date,site_name:site,supervisor_name:supervisor})});alert('Rapor güncellendi.');location.reload()}catch(e){alert('Kaydedilemedi: '+e.message)}};
-window.deleteReport=async()=>{if(!confirm(report.report_date+' tarihli '+report.site_name+' raporu kalıcı olarak silinsin mi?'))return;try{await api('icmal_reports?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});alert('Rapor silindi.');location.href='./icmal.html'}catch(e){alert('Silinemedi: '+e.message)}};
+async function api(path,opts={}){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok)throw Error((await r.text()).slice(0,400));return r.status===204?[]:r.json()}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(s,bad=false){$('status').textContent=s;$('status').style.background=bad?'#fff0ef':'#edf3f8';$('status').style.color=bad?'#9b3028':'#263746';$('status').classList.remove('hidden')}
+function personRow(p={}){const d=document.createElement('div');d.className='entry';d.innerHTML='<div><label>Ad Soyad</label><input class="p-name" value="'+esc(p.person_name||'')+'" placeholder="PERSONEL ADI"></div><div><label>Başlangıç</label><input class="p-start" type="time" value="'+esc(p.start_time||'08:00')+'"></div><div><label>Bitiş</label><input class="p-end" type="time" value="'+esc(p.end_time||'17:00')+'"></div><div><label>Yevmiye</label><input class="p-wage" type="number" min="0" step="0.01" value="'+Number(p.yevmiye||0)+'"></div><button type="button" class="danger">Sil</button>';d.querySelector('button').onclick=()=>d.remove();$('people').appendChild(d)}
+function materialRow(m={}){const d=document.createElement('div');d.className='entry material';d.innerHTML='<div><label>Malzeme</label><input class="m-name" list="materialOptions" value="'+esc(m.material_name||'')+'" placeholder="MALZEME ADI"></div><div><label>Birim</label><input class="m-unit" value="'+esc(m.unit_name||'')+'" placeholder="BİRİM"></div><div><label>Miktar</label><input class="m-qty" type="number" min="0" step="0.01" value="'+Number(m.quantity||0)+'"></div><button type="button" class="danger">Sil</button>';d.querySelector('button').onclick=()=>d.remove();$('materials').appendChild(d)}
+async function load(){try{if(!reportId)throw Error('Rapor kimliği bulunamadı.');await window.zenginAuth.requireUser();const session=window.zenginAuth.session;headers=window.zenginAuth.headers();if((session?.user?.email||'').toLowerCase()!=='ofisteknik94@gmail.com')throw Error('Bu ekran yalnızca yönetici hesabına açıktır.');[report]=await api('icmal_reports?select=*&id=eq.'+encodeURIComponent(reportId));if(!report)throw Error('Rapor bulunamadı veya erişim izniniz yok.');[people,materials]=await Promise.all([api('icmal_report_personnel?select=*&report_id=eq.'+encodeURIComponent(reportId)),api('icmal_report_materials?select=*&report_id=eq.'+encodeURIComponent(reportId))]);$('site').value=report.site_name;$('date').value=report.report_date;$('supervisor').value=report.supervisor_name||'';people.forEach(personRow);materials.forEach(materialRow);if(!people.length)personRow();if(!materials.length)materialRow();const [sites,sups,mats]=await Promise.all([api('icmal_sites?select=name&is_active=eq.true&order=name'),api('icmal_supervisors?select=name&is_active=eq.true&order=name'),api('icmal_material_master?select=name&is_active=eq.true&order=name')]);$('siteOptions').innerHTML=sites.map(x=>'<option value="'+esc(x.name)+'">').join('');$('supervisorOptions').innerHTML=sups.map(x=>'<option value="'+esc(x.name)+'">').join('');const dl=document.createElement('datalist');dl.id='materialOptions';dl.innerHTML=mats.map(x=>'<option value="'+esc(x.name)+'">').join('');document.body.appendChild(dl);$('editor').classList.remove('hidden');message('Rapor düzenlenmeye hazır.')}catch(e){message('Rapor açılamadı: '+e.message,true)}}
+function collect(){const p=[...document.querySelectorAll('#people .entry')].map(d=>({name:d.querySelector('.p-name').value.trim().toLocaleUpperCase('tr-TR'),start:d.querySelector('.p-start').value,end:d.querySelector('.p-end').value,yevmiye:Number(d.querySelector('.p-wage').value||0)})).filter(x=>x.name);const m=[...document.querySelectorAll('#materials .entry')].map(d=>({name:d.querySelector('.m-name').value.trim().toLocaleUpperCase('tr-TR'),unit:d.querySelector('.m-unit').value.trim(),quantity:Number(d.querySelector('.m-qty').value||0)})).filter(x=>x.name&&x.quantity>0);return {p,m}}
+$('addPerson').onclick=()=>personRow();$('addMaterial').onclick=()=>materialRow();
+$('save').onclick=async()=>{const btn=$('save');btn.disabled=true;try{const {p,m}=collect();const site=$('site').value.trim().toLocaleUpperCase('tr-TR'),date=$('date').value,supervisor=$('supervisor').value.trim().toLocaleUpperCase('tr-TR');if(!site||!date)throw Error('Şantiye ve tarih zorunludur.');if(!p.length)throw Error('En az bir personel kaydı bulunmalıdır.');if(!m.length)throw Error('En az bir malzeme kaydı bulunmalıdır.');const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/upsert_daily_report_details',{method:'POST',headers,body:JSON.stringify({p_report_key:report.report_key,p_report_date:date,p_site_name:site,p_supervisor_name:supervisor,p_people:p,p_materials:m,p_photo_count:report.photo_count||0})});if(!response.ok)throw Error((await response.text()).slice(0,400));message('Değişiklikler kaydedildi. Aylık icmale dönülüyor…');setTimeout(()=>location.href='./icmal.html',700)}catch(e){message('Kaydedilemedi: '+e.message,true)}finally{btn.disabled=false}};
+$('delete').onclick=async()=>{if(!confirm(report.report_date+' tarihli '+report.site_name+' raporu ve tüm personel/malzeme ayrıntıları kalıcı olarak silinsin mi?'))return;const btn=$('delete');btn.disabled=true;try{await api('icmal_reports?id=eq.'+encodeURIComponent(reportId),{method:'DELETE',headers:{Prefer:'return=minimal'}});message('Rapor silindi. Aylık icmale dönülüyor…');setTimeout(()=>location.href='./icmal.html',700)}catch(e){message('Silinemedi: '+e.message,true);btn.disabled=false}};
 load();
 </script></body></html>
