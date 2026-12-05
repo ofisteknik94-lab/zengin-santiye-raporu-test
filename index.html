@@ -390,6 +390,48 @@ function attachMasterSearch(inputId,getItems){
 }
 attachMasterSearch('site',()=>SITE_MASTER.map(x=>x.name));
 attachMasterSearch('supervisor',()=>SUPERVISOR_MASTER);
+
+// Yönetim listelerine yeni şantiye ve şef ekleme
+async function saveMasterRecord(table,payload){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/'+table,{
+  method:'POST',
+  headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+  body:JSON.stringify(payload)
+ });
+ if(!response.ok){const detail=await response.text();throw Error(detail||'Kayıt eklenemedi');}
+ return response.json();
+}
+function addMasterButton(inputId,label,onAdd){
+ const input=$(inputId);if(!input)return;
+ const button=document.createElement('button');button.type='button';button.className='secondary';
+ button.textContent='+ YENİ '+label+' EKLE';button.style.marginTop='6px';button.style.padding='8px 10px';button.style.fontSize='12px';
+ input.parentNode.insertBefore(button,input.nextSibling);
+ button.addEventListener('click',onAdd);
+}
+addMasterButton('site','ŞANTİYE',async()=>{
+ const name=prompt('YENİ ŞANTİYE / PROJE ADI:');if(!name||!name.trim())return;
+ const clean=name.trim().toLocaleUpperCase('tr-TR');
+ if(SITE_MASTER.some(x=>normalizeSearch(x.name)===normalizeSearch(clean))){$('site').value=clean;return alert('BU ŞANTİYE LİSTEDE ZATEN VAR.');}
+ const region=prompt('BÖLGE / İL BİLGİSİ:');if(region===null)return;
+ try{
+  await saveMasterRecord('icmal_sites',{name:clean,region:region.trim().toLocaleUpperCase('tr-TR'),is_active:true});
+  SITE_MASTER.push({name:clean,region:region.trim().toLocaleUpperCase('tr-TR'),supervisor:''});
+  SITE_MASTER.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  $('site').value=clean;$('site').dispatchEvent(new Event('change',{bubbles:true}));
+  alert('ŞANTİYE LİSTEYE EKLENDİ.');
+ }catch(e){alert('ŞANTİYE EKLENEMEDİ: '+e.message);}
+});
+addMasterButton('supervisor','ŞEF',async()=>{
+ const name=prompt('YENİ ŞANTİYE ŞEFİNİN ADI SOYADI:');if(!name||!name.trim())return;
+ const clean=name.trim().toLocaleUpperCase('tr-TR');
+ if(SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(clean))){$('supervisor').value=clean;return alert('BU ŞEF LİSTEDE ZATEN VAR.');}
+ try{
+  await saveMasterRecord('icmal_supervisors',{name:clean,is_active:true});
+  SUPERVISOR_MASTER.push(clean);SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
+  $('supervisor').value=clean;$('supervisor').dispatchEvent(new Event('change',{bubbles:true}));
+  alert('ŞEF LİSTEYE EKLENDİ.');
+ }catch(e){alert('ŞEF EKLENEMEDİ: '+e.message);}
+});
 renderSiteSuggestions();
 function fillSupervisor(){}
 fillSupervisor();
