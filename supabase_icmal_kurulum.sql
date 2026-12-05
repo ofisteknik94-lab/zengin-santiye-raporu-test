@@ -261,3 +261,7 @@ insert into public.icmal_sites(name,region) values
 on conflict(name) do update set region=excluded.region,is_active=true;
 insert into public.icmal_supervisors(name) values ('CEM SARIGÖZ'),('EMRE KESKİN'),('MERT AKBULUT'),('FURKAN KARA')
 on conflict(name) do update set is_active=true;
+
+insert into public.icmal_units(name,symbol) values
+('RULO','RULO'),('KG','KG'),('LİTRE','LİTRE'),('M²','M²'),('M³','M³'),('ADET','ADET'),('PAKET','PAKET'),('TORBA','TORBA'),('METRE','METRE'),('KUTU','KUTU')
+on conflict(name) do update set symbol=excluded.symbol,is_active=true;
