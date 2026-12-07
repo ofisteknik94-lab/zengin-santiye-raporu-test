@@ -175,6 +175,7 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 #preview .report-section h3{font-size:15px;color:#173653;margin:0 0 9px;font-weight:800;letter-spacing:.35px}
 #preview .report-table-wrap{width:100%;overflow-x:auto;border:1px solid #dce4eb;border-radius:7px}
 #preview .report-description-box{padding:14px 16px;border:1px solid #dce4eb;border-radius:7px;background:#f7f9fb;color:#263746;font-size:13px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;min-height:48px}
+#preview .report-description{margin-top:42px!important}
 #preview .report-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
 #preview .report-table th{background:#eaf0f5;color:#173653;text-align:left;font-size:11px;letter-spacing:.35px;padding:12px 13px;white-space:nowrap}
 #preview .report-table td{padding:12px 13px;border-top:1px solid #e5eaef;color:#263746;vertical-align:middle}
@@ -697,7 +698,7 @@ $('makePdf').onclick=async()=>{
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
   nextY+=62;
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
-   if(descriptionText){nextY=section(nextY,'AÇIKLAMA',descriptionText);}
+   if(descriptionText){nextY+=38;nextY=section(nextY,'AÇIKLAMA',descriptionText);}
   ctx.fillStyle='#657586';ctx.font='20px Arial';
   ctx.fillText('Zengin İzolasyon | Günlük Şantiye İmalat ve Saha Raporu',90,Math.min(1710,nextY+24));
 
