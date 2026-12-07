@@ -155,6 +155,11 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 .brand-rule{height:4px;width:70px;background:#f36b00;border-radius:3px;margin:10px 0 7px}
 .brand-sub{font-size:clamp(16px,2.3vw,23px);font-weight:800;letter-spacing:4px;white-space:nowrap;color:#fff}
 @media(max-width:520px){.brand-lockup{gap:12px;min-height:88px}.brand-lockup>img{width:68%;max-height:92px;flex-basis:68%}.brand-copy{min-height:72px;padding-left:12px}.brand-sub{font-size:clamp(11px,3vw,15px);letter-spacing:2px;white-space:normal}}
+
+/* PDF önizleme: uzun şantiye adları kutudan taşmasın; tablolar arası nefes alanı */
+#preview .report-site{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.35!important;max-width:100%!important;margin-bottom:14px!important}
+#preview .report-section{margin-bottom:24px!important}
+#preview .report-section+.report-section{margin-top:24px!important}
 </style>
 
 <style id="report-layout-v21">
@@ -604,19 +609,26 @@ $('makePdf').onclick=async()=>{
   ctx.fillStyle='#e2e8ee';ctx.fillRect(90,430,1060,3);
 
   function card(x,y,w,h,label,value){
-   ctx.fillStyle='#f2f6f9';ctx.fillRect(x,y,w,h);
-   ctx.strokeStyle='#dce4eb';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
-   ctx.fillStyle='#173653';ctx.font='bold 22px Arial';ctx.fillText(label,x+24,y+40);
-   ctx.fillStyle='#263746';ctx.font='28px Arial';
-   let text=String(value||'Belirtilmedi');
+   const text=String(value||'Belirtilmedi');
+   ctx.font='26px Arial';
    const maxWidth=w-48;let lines=[],line='';
-   for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}
+   for(const word of text.split(/\s+/)){
+    const test=line?line+' '+word:word;
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test;
+   }
    if(line)lines.push(line);
-   lines.slice(0,3).forEach((t,i)=>ctx.fillText(t,x+24,y+88+i*36));
+   const visibleLines=lines.slice(0,4);
+   const actualH=Math.max(h,88+visibleLines.length*32+20);
+   ctx.fillStyle='#f2f6f9';ctx.fillRect(x,y,w,actualH);
+   ctx.strokeStyle='#dce4eb';ctx.lineWidth=2;ctx.strokeRect(x,y,w,actualH);
+   ctx.fillStyle='#173653';ctx.font='bold 22px Arial';ctx.fillText(label,x+24,y+40);
+   ctx.fillStyle='#263746';ctx.font='26px Arial';
+   visibleLines.forEach((t,i)=>ctx.fillText(t,x+24,y+82+i*32));
+   return actualH;
   }
-  card(90,480,510,145,'ŞANTİYE / PROJE ADI',site);
-  card(640,480,510,145,'RAPOR TARİHİ',formatTurkishDate(date));
-  card(90,650,1060,145,'ŞANTİYE ŞEFİ',$('supervisor').value.trim()||'Belirtilmedi');
+  const siteCardH=card(90,480,510,145,'ŞANTİYE / PROJE ADI',site);
+  const dateCardH=card(640,480,510,145,'RAPOR TARİHİ',formatTurkishDate(date));
+  card(90,480+Math.max(siteCardH,dateCardH)+25,1060,145,'ŞANTİYE ŞEFİ',$('supervisor').value.trim()||'Belirtilmedi');
 
   // Personel ve malzeme metinleri satır sınırında kesilmez; kutular içerik kadar büyür.
   function wrapReportText(value,maxWidth,fontSize){
@@ -683,6 +695,7 @@ $('makePdf').onclick=async()=>{
   const personRows=structured.people.map((p,i)=>[String(i+1),p.name,`${p.start} – ${p.end}`,`${Number(p.yevmiye).toFixed(2).replace('.',',')} yevmiye`]);
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
+  nextY+=28;
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
    if(descriptionText){ctx.fillStyle='#526579';ctx.font='18px Arial';ctx.fillText('AÇIKLAMA: '+descriptionText.slice(0,150),90,nextY);nextY+=28;}
   ctx.fillStyle='#657586';ctx.font='20px Arial';
