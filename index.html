@@ -407,7 +407,7 @@ let SUPERVISOR_MASTER = ['CEM SARIGÖZ','EMRE KESKİN','MERT AKBULUT','FURKAN KA
 async function loadSharedMasterLists(){
  const h={'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY};
  const get=async t=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+t+'?select=*&is_active=eq.true&order=name',{headers:h});if(!r.ok)throw Error('Liste okunamadı: '+t);return r.json()};
- try{const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);if(ss.length)SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));if(sp.length)SUPERVISOR_MASTER=[...new Set([...SUPERVISOR_MASTER,...sp.map(x=>x.name)])];if(mm.length){MATERIAL_MASTER=mm.map(x=>x.name);MATERIAL_UNIT_MAP=Object.fromEntries(mm.map(x=>[normalizeSearch(x.name),x.unit_name||'']))}UNIT_MASTER=['MT','M²','M³','KG','ADET']}catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
+ try{const [ss,sp,mm,uu]=await Promise.all([get('icmal_sites'),get('icmal_supervisors'),get('icmal_material_master'),get('icmal_units')]);SITE_MASTER=ss.map(x=>({name:x.name,region:x.region||'',supervisor:''}));SUPERVISOR_MASTER=sp.map(x=>x.name);MATERIAL_MASTER=mm.map(x=>x.name);MATERIAL_UNIT_MAP=Object.fromEntries(mm.map(x=>[normalizeSearch(x.name),x.unit_name||'']));UNIT_MASTER=['MT','M²','M³','KG','ADET']}catch(e){console.warn('Ortak listeler yüklenemedi; başlangıç listeleri kullanılacak.',e)}
  if(!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)==='furkan kara'))SUPERVISOR_MASTER.push('FURKAN KARA');
   SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
   for(const name of ['CEM SARIGÖZ','EMRE KESKİN','MERT AKBULUT','FURKAN KARA']){
@@ -415,6 +415,32 @@ async function loadSharedMasterLists(){
    method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
    body:JSON.stringify({name,is_active:true})
   })}catch(e){console.warn('Şef ortak listeye kaydedilemedi:',name,e)}
+ }
+}
+async function ensureReportMasters(siteName,materialItems){
+ const siteClean=String(siteName||'').trim().toLocaleUpperCase('tr-TR');
+ const knownSite=SITE_MASTER.some(x=>normalizeSearch(x.name)===normalizeSearch(siteClean));
+ if(siteClean&&!knownSite){
+  await saveMasterRecord('icmal_sites',{name:siteClean,region:'',is_active:true});
+  SITE_MASTER.push({name:siteClean,region:'',supervisor:''});
+  SITE_MASTER.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+ }
+ const additions=[];
+ for(const item of materialItems||[]){
+  const name=String(item.name||'').trim().toLocaleUpperCase('tr-TR');
+  if(!name||MATERIAL_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(name)))continue;
+  const unit=UNIT_MASTER.find(x=>normalizeSearch(x)===normalizeSearch(item.unit))||'';
+  additions.push({name,unit_name:unit,is_active:true});
+ }
+ if(additions.length){
+  const response=await fetch(SUPABASE_URL+'/rest/v1/icmal_material_master?on_conflict=name',{
+   method:'POST',
+   headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify(additions)
+  });
+  if(!response.ok){const detail=await response.text();throw Error('Yeni malzeme listeye kaydedilemedi: '+detail.slice(0,300))}
+  for(const item of additions){MATERIAL_MASTER.push(item.name);MATERIAL_UNIT_MAP[normalizeSearch(item.name)]=item.unit_name}
+  MATERIAL_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
  }
 }
 function renderSiteSuggestions(){}
@@ -548,7 +574,7 @@ $('makePdf').onclick=async()=>{
  if(!window.PDFLib){showStatus('PDF oluşturma aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');return}
  const btn=$('makePdf');btn.disabled=true;btn.textContent='PDF HAZIRLANIYOR...';
  try{
-  buildPreview({site,date,supervisor:$('supervisor').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
+  await ensureReportMasters(site,structured.materials);\n  buildPreview({site,date,supervisor:$('supervisor').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const pdfDoc=await PDFDocument.create();
   const font=await pdfDoc.embedFont(StandardFonts.Helvetica);
