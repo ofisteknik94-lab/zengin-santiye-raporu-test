@@ -209,7 +209,7 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 <script>
 const $=id=>document.getElementById(id);
 const dateNow=new Date();$('date').value=new Date(dateNow.getTime()-dateNow.getTimezoneOffset()*60000).toISOString().slice(0,10);
-let photoSlots=[],photoCounter=0,pdfBlob=null,pdfName='zengin-izolasyon-gunluk-rapor.pdf';
+let photoSlots=[],photoCounter=0,pdfBlob=null,pdfName='zengin-izolasyon-gunluk-rapor.pdf',pendingIcmalRecord=null,icmalSyncDone=false;
 function addPhoto(file=null){
  const slot={id:++photoCounter,data:null};
  photoSlots.push(slot);
@@ -659,12 +659,12 @@ $('makePdf').onclick=async()=>{
    materials_text: JSON.stringify(structured.materials),
    photo_count: photos.length
   };
-  // PDF'in hazırlanması tamamlandıktan sonra veri aktarımı denenir.
-  // Aktarım başarısız olsa bile PDF ve WhatsApp paylaşımı çalışmaya devam eder.
-  const syncResult = await syncReportWithQueue(icmalRecord);
+  // İcmal kaydı WhatsApp / Paylaş düğmesine basıldığında gönderilecek.
+  pendingIcmalRecord = icmalRecord;
+  icmalSyncDone = false;
   showStatus(
-   'PDF hazır. İlk sayfa rapor bilgileri, sonraki sayfalar saha görselleridir. Dosya boyutu: '+
-   sizeMB+' MB. '+(syncResult.ok ? 'İcmal paneline veri aktarıldı.' : 'İCMAL AKTARIM HATASI: '+syncResult.error+' | Rapor bu cihazda yeniden gönderilmek üzere saklandı.'),
+   'PDF hazır. WhatsApp / Paylaş düğmesine bastığınızda önce rapor icmale kaydedilecek, ardından paylaşım açılacaktır. Dosya boyutu: '+
+   sizeMB+' MB.',
    true
   );
   $('status').scrollIntoView({behavior:'smooth',block:'center'});
@@ -677,15 +677,31 @@ $('makePdf').onclick=async()=>{
 };
 $('sharePdf').onclick=async()=>{
  if(!pdfBlob){showStatus('Önce PDF oluşturun.');return}
+ const btn=$('sharePdf');
  const file=new File([pdfBlob],pdfName,{type:'application/pdf'});
  try{
+  if(!pendingIcmalRecord){showStatus('Rapor bilgisi bulunamadı. Lütfen raporu yeniden oluşturun.');return}
+  if(!icmalSyncDone){
+   btn.disabled=true;btn.textContent='İcmale kaydediliyor…';
+   showStatus('Rapor icmale kaydediliyor. Lütfen bekleyin…');
+   const syncResult=await syncReportWithQueue(pendingIcmalRecord);
+   if(!syncResult.ok){
+    showStatus('İCMAL KAYDI BAŞARISIZ: '+syncResult.error+'. WhatsApp paylaşımı açılmadı. İnternet bağlantısını kontrol edip tekrar deneyin.');
+    return;
+   }
+   icmalSyncDone=true;
+   showStatus('Rapor icmale kaydedildi. Şimdi WhatsApp paylaşımı açılıyor…',true);
+  }
+  btn.textContent='Paylaşım açılıyor…';
   if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
    await navigator.share({files:[file],title:'Günlük Şantiye Raporu',text:'Zengin İzolasyon günlük şantiye raporu'});
+   showStatus('Rapor icmale kaydedildi. Paylaşım penceresi açıldı.',true);
   }else{
    const url=URL.createObjectURL(pdfBlob);const a=document.createElement('a');a.href=url;a.download=pdfName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   showStatus('Bu tarayıcı PDF dosyasını doğrudan paylaşamıyor. PDF indirildi; WhatsApp sohbetine ek dosya olarak ekleyebilirsiniz.',true);
+   showStatus('Rapor icmale kaydedildi. Bu tarayıcı doğrudan paylaşımı desteklemediği için PDF indirildi; WhatsApp sohbetine ekleyebilirsiniz.',true);
   }
- }catch(err){if(err.name!=='AbortError'){console.error(err);showStatus('Paylaşım açılamadı. PDF indir düğmesini kullanıp WhatsApp üzerinden ekleyebilirsiniz.')}}
+ }catch(err){if(err.name!=='AbortError'){console.error(err);showStatus('Paylaşım açılamadı: '+(err.message||'Bilinmeyen hata'))}}
+ finally{btn.disabled=false;btn.textContent='WhatsApp / Paylaş'}
 };
 $('downloadPdf').onclick=()=>{
  if(!pdfBlob){showStatus('Önce PDF oluşturun.');return}
