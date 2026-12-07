@@ -198,19 +198,22 @@ body.pdf-preview-mode #preview{margin-top:12px}
  <div><label for="date">Rapor tarihi *</label><input id="date" type="date"></div>
 </div>
 <label for="supervisor">Şantiye şefi</label><input id="supervisor" placeholder="ŞANTİYE ŞEFİ YAZIN" autocomplete="off">
-<label>İmalat fotoğrafları *</label>
-<p class="hint">En az 2 fotoğraf ekleyin. İstediğiniz kadar fotoğraf ekleyebilirsiniz.</p>
-<div class="photos" id="photos"></div>
-<button type="button" class="secondary" id="addPhoto">＋ Fotoğraf ekle</button>
+<div class="panel" style="padding:12px;margin:12px 0">
+ <h2>Açıklama</h2><textarea id="description" rows="3" placeholder="GÜNLÜK YAPILAN İMALATLARI VE AÇIKLAMALARI YAZIN"></textarea>
+</div>
 <div class="panel" style="padding:12px;margin:12px 0">
  <h2>Personel bilgileri</h2><p class="hint">Her çalışanı ayrı satırda ekleyin. Kişi sayısı ve yevmiye toplamı otomatik hesaplanır.</p>
  <div id="personRows"></div><button type="button" class="secondary" id="addPerson">＋ Personel ekle</button>
  <div id="personTotals" class="hint" style="margin-top:10px;font-weight:700">0 kişi · 0,00 yevmiye</div>
 </div>
 <div class="panel" style="padding:12px;margin:12px 0">
- <h2>Kullanılan malzemeler</h2><p class="hint">En az üç malzeme satırı hazır gelir. Malzeme ve birim listeleri yönetim tarafından tanımlanacak.</p>
- <div id="materialRows"></div><button type="button" class="secondary" id="addMaterial">＋ Malzeme satırı ekle</button>
+ <h2>Kullanılan malzemeler</h2><p class="hint">Malzeme ve birim listeleri yönetim tarafından tanımlanır.</p>
+ <div id="materialRows"></div><button type="button" class="secondary" id="addMaterial">＋ Malzeme ekle</button>
 </div>
+<label>İmalat fotoğrafları *</label>
+<p class="hint">En az 1 fotoğraf ekleyin. İstediğiniz kadar fotoğraf ekleyebilirsiniz.</p>
+<div class="photos" id="photos"></div>
+<button type="button" class="secondary" id="addPhoto">＋ Fotoğraf ekle</button>
 <button class="primary" id="makePdf" style="margin-top:14px">PDF OLUŞTUR VE PAYLAŞ</button>
 <small class="note">Şantiye, şef ve malzeme listelerini İcmal / Liste Yönetimi ekranından düzenleyebilirsiniz. PDF raporunuz oluşturulur ve WhatsApp / e-posta ile paylaşılır. Rapor bilgileri ayrıca icmal paneline otomatik aktarılır. Bağlantı yoksa aktarım sıraya alınır.</small>
 </section>
@@ -279,6 +282,7 @@ function buildPreview(data){
  <div class="report-kicker">GÜNLÜK ŞANTİYE İMALAT VE SAHA RAPORU</div>
  <div class="report-site">${esc(data.site)}</div>
  <div class="pmeta"><div><b>RAPOR TARİHİ</b><span>${esc(formatTurkishDate(data.date))}</span></div><div><b>ŞANTİYE ŞEFİ</b><span>${esc(data.supervisor||'Belirtilmedi')}</span></div></div>
+ ${data.description?'<div class="report-section"><h3>AÇIKLAMA</h3><p style="white-space:pre-wrap">'+esc(data.description)+'</p></div>':''}
  <div class="report-section"><h3>PERSONEL / ÇALIŞMA BİLGİSİ</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Ad Soyad</th><th>Çalışma Saatleri</th><th>Yevmiye</th></tr></thead><tbody>${people}</tbody><tfoot><tr><td colspan="3">TOPLAM PERSONEL / YEVMİYE</td><td>${(data.people||[]).length} kişi / ${(data.people||[]).reduce((s,p)=>s+Number(p.yevmiye||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tfoot></table></div></div>
  <div class="report-section"><h3>KULLANILAN MALZEMELER</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Malzeme Adı</th><th>Miktar</th><th>Birim</th></tr></thead><tbody>${materials}</tbody></table></div></div>
  <div class="section-title">İMALAT FOTOĞRAFLARI (${data.photos.length})</div><div class="pictures">${photos}</div>`;
@@ -489,19 +493,7 @@ function addMasterButton(inputId,label,onAdd){
  const fieldWrap=input.closest('.master-search-wrap')||input;fieldWrap.parentNode.insertBefore(button,fieldWrap.nextSibling);
  button.addEventListener('click',onAdd);
 }
-addMasterButton('site','ŞANTİYE',async()=>{
- const name=prompt('YENİ ŞANTİYE / PROJE ADI:');if(!name||!name.trim())return;
- const clean=name.trim().toLocaleUpperCase('tr-TR');
- if(SITE_MASTER.some(x=>normalizeSearch(x.name)===normalizeSearch(clean))){$('site').value=clean;return alert('BU ŞANTİYE LİSTEDE ZATEN VAR.');}
- const region=prompt('BÖLGE / İL BİLGİSİ:');if(region===null)return;
- try{
-  await saveMasterRecord('icmal_sites',{name:clean,region:region.trim().toLocaleUpperCase('tr-TR'),is_active:true});
-  SITE_MASTER.push({name:clean,region:region.trim().toLocaleUpperCase('tr-TR'),supervisor:''});
-  SITE_MASTER.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
-  $('site').value=clean;$('site').dispatchEvent(new Event('change',{bubbles:true}));
-  alert('ŞANTİYE LİSTEYE EKLENDİ.');
- }catch(e){alert('ŞANTİYE EKLENEMEDİ: '+e.message);}
-});
+
 // Şef listesi yönetim tarafından güncellenir.\n// Yeni şef ekleme butonu kaldırıldı; şef listesi yönetim tarafından güncellenir.
 renderSiteSuggestions();
 function fillSupervisor(){}
@@ -556,8 +548,8 @@ function addMaterialRow(){
  attachMasterSearchElement(nameInput,()=>MATERIAL_MASTER);
 }
 $('addPerson').onclick=addPersonRow;$('addMaterial').onclick=addMaterialRow;
-addPersonRow();addPersonRow();addPersonRow();
-addMaterialRow();addMaterialRow();addMaterialRow();
+addPersonRow();
+addMaterialRow();
 function getStructuredData(){
  const people=[...document.querySelectorAll('.person-row')].map(r=>({
   name:r.querySelector('.person-name').value.trim().toLocaleUpperCase('tr-TR'),
@@ -579,12 +571,12 @@ $('makePdf').onclick=async()=>{
  const materials=structured.materials.map(x=>`${x.name} – ${x.quantity} ${x.unit}`).join('\\n');
  if(!site||!date||!structured.people.length||!structured.materials.length){showStatus('Lütfen şantiye, tarih, en az bir personel ve en az bir malzeme girin.');return}
  if(structured.people.some(x=>!x.start||!x.end||x.end<=x.start||!x.yevmiye)){showStatus('Personel saatlerini ve yevmiye değerlerini kontrol edin. Tanımlı saat aralıkları dışındaki çalışmalarda yevmiyeyi seçin.');return}
- if(photos.length<2){showStatus('PDF oluşturmak için en az 2 fotoğraf ekleyin.');return}
+ if(photos.length<1){showStatus('PDF oluşturmak için en az 1 fotoğraf ekleyin.');return}
  if(!window.PDFLib){showStatus('PDF oluşturma aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');return}
  const btn=$('makePdf');btn.disabled=true;btn.textContent='PDF HAZIRLANIYOR...';
  try{
   await ensureReportMasters(site,$('supervisor').value.trim(),structured.materials);
-  buildPreview({site,date,supervisor:$('supervisor').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
+  buildPreview({site,date,supervisor:$('supervisor').value.trim(),description:$('description').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const pdfDoc=await PDFDocument.create();
   const font=await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -684,9 +676,12 @@ $('makePdf').onclick=async()=>{
    });
    return top+totalH+30;
   }
+  const descriptionText=$('description').value.trim();
+  let tableStartY=875;
+  if(descriptionText)tableStartY=section(830,'AÇIKLAMA',descriptionText);
   const personRows=structured.people.map((p,i)=>[String(i+1),p.name,`${p.start} – ${p.end}`,`${Number(p.yevmiye).toFixed(2).replace('.',',')} yevmiye`]);
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
-  let nextY=drawDataTable(875,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
+  let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
   ctx.fillStyle='#657586';ctx.font='20px Arial';
   ctx.fillText('Zengin İzolasyon | Günlük Şantiye İmalat ve Saha Raporu',90,Math.min(1710,nextY+24));
