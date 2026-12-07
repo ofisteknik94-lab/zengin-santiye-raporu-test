@@ -304,6 +304,29 @@ function savePendingSync(items) {
   try { localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(items.slice(-100))); }
   catch (err) { console.warn('İcmal aktarım kuyruğu kaydedilemedi.', err); }
 }
+async function uploadReportPhotos(reportKey) {
+  const selected = photoSlots.map(x=>x.data).filter(Boolean);
+  const urls = [];
+  for (let i=0;i<selected.length;i++) {
+    const bytes = await toJpegBytes(selected[i],1500,0.76);
+    const path = reportKey + '/' + String(i+1).padStart(2,'0') + '-' + Date.now() + '.jpg';
+    const response = await fetch(SUPABASE_URL + '/storage/v1/object/zengin-report-photos/' + path.split('/').map(encodeURIComponent).join('/'), {
+      method:'POST',
+      headers:{
+        'apikey':SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type':'image/jpeg',
+        'x-upsert':'true'
+      },
+      body:new Blob([bytes],{type:'image/jpeg'})
+    });
+    if(!response.ok){
+      const detail=await response.text().catch(()=> '');
+      throw new Error('Fotoğraf '+(i+1)+' yüklenemedi ('+response.status+'): '+detail.slice(0,220));
+    }
+    urls.push(SUPABASE_URL + '/storage/v1/object/public/zengin-report-photos/' + path.split('/').map(encodeURIComponent).join('/'));
+  }
+  return urls;
+}
 async function sendReportToSupabase(report) {
   // İcmal SQL kurulumunda bulunan tek RPC üzerinden ana rapor ve
   // personel/malzeme satırlarını tek işlemde kaydet.
@@ -320,7 +343,8 @@ async function sendReportToSupabase(report) {
       p_supervisor_name: report.supervisor_name,
       p_people: JSON.parse(report.personnel_text || '[]'),
       p_materials: JSON.parse(report.materials_text || '[]'),
-      p_photo_count: report.photo_count
+      p_photo_count: report.photo_count,
+      p_photo_urls: report.photo_urls || []
     })
   });
   if (!response.ok) {
@@ -683,7 +707,10 @@ $('sharePdf').onclick=async()=>{
   if(!pendingIcmalRecord){showStatus('Rapor bilgisi bulunamadı. Lütfen raporu yeniden oluşturun.');return}
   if(!icmalSyncDone){
    btn.disabled=true;btn.textContent='İcmale kaydediliyor…';
-   showStatus('Rapor icmale kaydediliyor. Lütfen bekleyin…');
+   showStatus('Fotoğraflar yükleniyor… Lütfen bekleyin.');
+   const uploadedPhotoUrls=await uploadReportPhotos(pendingIcmalRecord.report_key);
+   pendingIcmalRecord.photo_urls=uploadedPhotoUrls;
+   showStatus('Fotoğraflar yüklendi. Rapor icmale kaydediliyor…');
    const syncResult=await syncReportWithQueue(pendingIcmalRecord);
    if(!syncResult.ok){
     showStatus('İCMAL KAYDI BAŞARISIZ: '+syncResult.error+'. WhatsApp paylaşımı açılmadı. İnternet bağlantısını kontrol edip tekrar deneyin.');
