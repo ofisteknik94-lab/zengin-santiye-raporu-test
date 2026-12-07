@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" width="1120" height="230">
+<g transform="translate(12 12)">
+ <path d="M20 28H190L75 165H30L140 55H20Z" fill="#ffffff"/>
+ <path d="M115 28H250L135 165H90Z" fill="#f36b00"/>
+ <path d="M18 183Q70 150 122 183T226 183" fill="none" stroke="#19a6d2" stroke-width="13" stroke-linecap="round"/>
+ <path d="M55 145C36 117 45 94 66 73C87 100 94 122 75 145C69 153 61 153 55 145Z" fill="#19a6d2"/>
+</g>
+<path d="M300 28V198" stroke="#f36b00" stroke-width="5" stroke-linecap="round"/>
+<text x="350" y="105" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="1" fill="#ffffff">ZENGİN İZOLASYON</text>
+<path d="M354 143H475" stroke="#f36b00" stroke-width="7" stroke-linecap="round"/>
+<text x="505" y="165" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#ffffff">GÜNLÜK RAPOR</text>
+</svg>
