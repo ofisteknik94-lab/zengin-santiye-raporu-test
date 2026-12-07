@@ -336,13 +336,13 @@ async function syncReportWithQueue(report) {
     await sendReportToSupabase(report);
     const remaining = readPendingSync().filter(x => x.report_key !== report.report_key);
     savePendingSync(remaining);
-    return true;
+    return { ok: true, error: '' };
   } catch (err) {
     const pending = readPendingSync().filter(x => x.report_key !== report.report_key);
     pending.push(report);
     savePendingSync(pending);
-    console.warn('Rapor icmale aktarılamadı; sonraki bağlantıda tekrar denenecek.', err);
-    return false;
+    console.error('Rapor icmale aktarılamadı:', err);
+    return { ok: false, error: String(err?.message || err || 'Bilinmeyen aktarım hatası') };
   }
 }
 async function retryPendingReports() {
@@ -662,10 +662,10 @@ $('makePdf').onclick=async()=>{
   };
   // PDF'in hazırlanması tamamlandıktan sonra veri aktarımı denenir.
   // Aktarım başarısız olsa bile PDF ve WhatsApp paylaşımı çalışmaya devam eder.
-  const synced = await syncReportWithQueue(icmalRecord);
+  const syncResult = await syncReportWithQueue(icmalRecord);
   showStatus(
    'PDF hazır. İlk sayfa rapor bilgileri, sonraki sayfalar saha görselleridir. Dosya boyutu: '+
-   sizeMB+' MB. '+(synced ? 'İcmal paneline veri aktarıldı.' : 'İcmal aktarımı geçici olarak beklemeye alındı; bağlantı gelince tekrar denenecek.'),
+   sizeMB+' MB. '+(syncResult.ok ? 'İcmal paneline veri aktarıldı.' : 'İCMAL AKTARIM HATASI: '+syncResult.error+' | Rapor bu cihazda yeniden gönderilmek üzere saklandı.'),
    true
   );
   $('shareActions').scrollIntoView({behavior:'smooth',block:'center'});
