@@ -608,7 +608,7 @@ $('makePdf').onclick=async()=>{
   ctx.fillStyle='#657586';ctx.font='26px Arial';ctx.fillText('Günlük imalat ve saha çalışma raporu',90,390);
   ctx.fillStyle='#e2e8ee';ctx.fillRect(90,430,1060,3);
 
-  function card(x,y,w,h,label,value){
+  function card(x,y,w,h,label,value,minHeight=h){
    const text=String(value||'Belirtilmedi');
    ctx.font='26px Arial';
    const maxWidth=w-48;let lines=[],line='';
@@ -617,18 +617,17 @@ $('makePdf').onclick=async()=>{
     if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test;
    }
    if(line)lines.push(line);
-   const visibleLines=lines.slice(0,4);
-   const actualH=Math.max(h,88+visibleLines.length*32+20);
+   const actualH=Math.max(h,minHeight,88+lines.length*36+24);
    ctx.fillStyle='#f2f6f9';ctx.fillRect(x,y,w,actualH);
    ctx.strokeStyle='#dce4eb';ctx.lineWidth=2;ctx.strokeRect(x,y,w,actualH);
    ctx.fillStyle='#173653';ctx.font='bold 22px Arial';ctx.fillText(label,x+24,y+40);
    ctx.fillStyle='#263746';ctx.font='26px Arial';
-   visibleLines.forEach((t,i)=>ctx.fillText(t,x+24,y+82+i*32));
+   lines.forEach((t,i)=>ctx.fillText(t,x+24,y+82+i*36));
    return actualH;
   }
   const siteCardH=card(90,480,510,145,'ŞANTİYE / PROJE ADI',site);
-  const dateCardH=card(640,480,510,145,'RAPOR TARİHİ',formatTurkishDate(date));
-  card(90,480+Math.max(siteCardH,dateCardH)+25,1060,145,'ŞANTİYE ŞEFİ',$('supervisor').value.trim()||'Belirtilmedi');
+  const dateCardH=card(640,480,510,145,'RAPOR TARİHİ',formatTurkishDate(date),siteCardH);
+  card(90,480+Math.max(siteCardH,dateCardH)+30,1060,145,'ŞANTİYE ŞEFİ',$('supervisor').value.trim()||'Belirtilmedi');
 
   // Personel ve malzeme metinleri satır sınırında kesilmez; kutular içerik kadar büyür.
   function wrapReportText(value,maxWidth,fontSize){
@@ -695,7 +694,7 @@ $('makePdf').onclick=async()=>{
   const personRows=structured.people.map((p,i)=>[String(i+1),p.name,`${p.start} – ${p.end}`,`${Number(p.yevmiye).toFixed(2).replace('.',',')} yevmiye`]);
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
-  nextY+=28;
+  nextY+=62;
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
    if(descriptionText){ctx.fillStyle='#526579';ctx.font='18px Arial';ctx.fillText('AÇIKLAMA: '+descriptionText.slice(0,150),90,nextY);nextY+=28;}
   ctx.fillStyle='#657586';ctx.font='20px Arial';
