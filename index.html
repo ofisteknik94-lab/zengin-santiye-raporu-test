@@ -460,6 +460,7 @@ async function ensureReportMasters(siteName,supervisorName,materialItems){
 function renderSiteSuggestions(){}
 function renderMaterialSuggestions(){}
 function normalizeSearch(value){return String(value||'').trim().toLocaleLowerCase('tr-TR');}
+function turkishFileSlug(value){return String(value||'').trim().toLocaleLowerCase('tr-TR').replace(/[ıİ]/g,'i').replace(/[ğĞ]/g,'g').replace(/[üÜ]/g,'u').replace(/[şŞ]/g,'s').replace(/[öÖ]/g,'o').replace(/[çÇ]/g,'c').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
 function forceUppercase(input){if(!input||input.dataset.uppercaseBound)return;input.dataset.uppercaseBound='1';input.addEventListener('input',()=>{const pos=input.selectionStart;const upper=input.value.toLocaleUpperCase('tr-TR');if(input.value!==upper){input.value=upper;try{input.setSelectionRange(pos,pos)}catch(e){}}});}
 document.querySelectorAll('input:not([type="date"]):not([type="time"]):not([type="number"]),textarea').forEach(forceUppercase);
 function attachMasterSearch(inputId,getItems){
@@ -721,7 +722,7 @@ $('makePdf').onclick=async()=>{
   }
 
   pdfBlob=new Blob([await pdfDoc.save({useObjectStreams:true})],{type:'application/pdf'});
-  pdfName='zengin-izolasyon-'+site.toLocaleLowerCase('tr').replace(/[^a-z0-9]+/g,'-')+'-'+date+'.pdf';
+  pdfName='zengin-izolasyon-'+turkishFileSlug(site)+'-'+date+'.pdf';
   const sizeMB=(pdfBlob.size/1024/1024).toFixed(2);
   const icmalRecord = {
    report_key: makeReportKey(site,date),
