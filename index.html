@@ -207,9 +207,9 @@ body.pdf-preview-mode #preview{margin-top:12px}
  <h2>Kullanılan malzemeler</h2><p class="hint">Malzeme ve birim listeleri yönetim tarafından tanımlanır.</p>
  <div id="materialRows"></div><button type="button" class="secondary" id="addMaterial">＋ Malzeme ekle</button>
 </div>
-<div style="margin:10px 0 8px;padding:9px 11px;border:1px solid #dbe3ea;border-radius:9px;background:#f8fafc">
- <label for="description" style="display:block;margin-bottom:5px;font-size:13px">Açıklama <span style="font-weight:400;color:#718096">(zorunlu değil)</span></label>
- <textarea id="description" rows="2" style="min-height:54px;margin:0" placeholder="Varsa kısa bir açıklama yazabilirsiniz..."></textarea>
+<div style="margin:8px 0 6px">
+ <label for="description" style="display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:#526579">Açıklama (zorunlu değil)</label>
+ <textarea id="description" rows="2" style="min-height:42px;margin:0" placeholder="İsteğe bağlı kısa açıklama..."></textarea>
 </div>
 <label>İmalat fotoğrafları *</label>
 <p class="hint">En az 1 fotoğraf ekleyin. İstediğiniz kadar fotoğraf ekleyebilirsiniz.</p>
@@ -285,7 +285,7 @@ function buildPreview(data){
  <div class="pmeta"><div><b>RAPOR TARİHİ</b><span>${esc(formatTurkishDate(data.date))}</span></div><div><b>ŞANTİYE ŞEFİ</b><span>${esc(data.supervisor||'Belirtilmedi')}</span></div></div>
  <div class="report-section"><h3>PERSONEL / ÇALIŞMA BİLGİSİ</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Ad Soyad</th><th>Çalışma Saatleri</th><th>Yevmiye</th></tr></thead><tbody>${people}</tbody><tfoot><tr><td colspan="3">TOPLAM PERSONEL / YEVMİYE</td><td>${(data.people||[]).length} kişi / ${(data.people||[]).reduce((s,p)=>s+Number(p.yevmiye||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tfoot></table></div></div>
  <div class="report-section"><h3>KULLANILAN MALZEMELER</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Malzeme Adı</th><th>Miktar</th><th>Birim</th></tr></thead><tbody>${materials}</tbody></table></div></div>
- ${data.description?'<div class="report-section"><h3>AÇIKLAMA</h3><p style="white-space:pre-wrap">'+esc(data.description)+'</p></div>':''}
+  ${data.description?'<p style="margin:8px 0 4px;font-size:11px;color:#526579"><strong>AÇIKLAMA:</strong> '+esc(data.description)+'</p>':''}
  <div class="section-title">İMALAT FOTOĞRAFLARI (${data.photos.length})</div><div class="pictures">${photos}</div>`;
  $('preview').style.display='block';$('shareActions').style.display='grid';
 }
@@ -683,7 +683,7 @@ $('makePdf').onclick=async()=>{
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
-  if(descriptionText)nextY=section(nextY,'AÇIKLAMA',descriptionText);
+   if(descriptionText){ctx.fillStyle='#526579';ctx.font='18px Arial';ctx.fillText('AÇIKLAMA: '+descriptionText.slice(0,150),90,nextY);nextY+=28;}
   ctx.fillStyle='#657586';ctx.font='20px Arial';
   ctx.fillText('Zengin İzolasyon | Günlük Şantiye İmalat ve Saha Raporu',90,Math.min(1710,nextY+24));
 
