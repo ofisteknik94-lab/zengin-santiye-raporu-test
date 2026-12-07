@@ -305,31 +305,9 @@ function savePendingSync(items) {
   catch (err) { console.warn('İcmal aktarım kuyruğu kaydedilemedi.', err); }
 }
 async function sendReportToSupabase(report) {
-  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/upsert_daily_report', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': SUPABASE_PUBLISHABLE_KEY,
-      'Authorization': 'Bearer ' + (window.zenginAuth?.session?.access_token || SUPABASE_PUBLISHABLE_KEY)
-    },
-    body: JSON.stringify({
-      p_report_key: report.report_key,
-      p_report_date: report.report_date,
-      p_site_name: report.site_name,
-      p_supervisor_name: report.supervisor_name,
-      p_personnel_text: report.personnel_text,
-      p_materials_text: report.materials_text,
-      p_photo_count: report.photo_count
-    })
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new Error('Supabase ' + response.status + (detail ? ': ' + detail.slice(0, 250) : ''));
-  }
-
-  // Kişi ve malzemeleri aylık icmalde satır satır kullanılabilmesi için
-  // normalize edilmiş tablolara da aktar.
-  const detailResponse = await fetch(SUPABASE_URL + '/rest/v1/rpc/upsert_daily_report_details', {
+  // İcmal SQL kurulumunda bulunan tek RPC üzerinden ana rapor ve
+  // personel/malzeme satırlarını tek işlemde kaydet.
+  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/upsert_daily_report_details', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -346,11 +324,10 @@ async function sendReportToSupabase(report) {
       p_photo_count: report.photo_count
     })
   });
-  if (!detailResponse.ok) {
-    const detail = await detailResponse.text().catch(() => '');
-    throw new Error('Ayrıntılı icmal aktarımı ' + detailResponse.status +
-      (detail ? ': ' + detail.slice(0, 250) : '') +
-      '. Önce supabase_icmal_kurulum.sql dosyasını çalıştırın.');
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error('İcmal aktarımı ' + response.status +
+      (detail ? ': ' + detail.slice(0, 350) : ''));
   }
   return true;
 }
