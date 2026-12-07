@@ -311,8 +311,7 @@ async function sendReportToSupabase(report) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'apikey': SUPABASE_PUBLISHABLE_KEY,
-      'Authorization': 'Bearer ' + (window.zenginAuth?.session?.access_token || SUPABASE_PUBLISHABLE_KEY)
+      'apikey': SUPABASE_PUBLISHABLE_KEY
     },
     body: JSON.stringify({
       p_report_key: report.report_key,
@@ -668,7 +667,7 @@ $('makePdf').onclick=async()=>{
    sizeMB+' MB. '+(syncResult.ok ? 'İcmal paneline veri aktarıldı.' : 'İCMAL AKTARIM HATASI: '+syncResult.error+' | Rapor bu cihazda yeniden gönderilmek üzere saklandı.'),
    true
   );
-  $('shareActions').scrollIntoView({behavior:'smooth',block:'center'});
+  $('status').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){
   console.error(err);
   showStatus('PDF oluşturulamadı: '+(err.message||'Bilinmeyen hata'));
