@@ -1,4 +1,4 @@
-const CACHE = 'zengin-rapor-v26';
+const CACHE = 'zengin-rapor-v27';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
