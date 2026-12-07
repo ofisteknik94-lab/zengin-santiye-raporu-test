@@ -1,5 +1,5 @@
-const CACHE = 'zengin-rapor-v30';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg?v=2', './brand-mark.svg?v=3'];
+const CACHE = 'zengin-rapor-v31';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg?v=2', './zengin-original-logo.jpg?v=1'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
