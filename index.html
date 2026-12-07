@@ -199,9 +199,6 @@ body.pdf-preview-mode #preview{margin-top:12px}
 </div>
 <label for="supervisor">Şantiye şefi</label><input id="supervisor" placeholder="ŞANTİYE ŞEFİ YAZIN" autocomplete="off">
 <div class="panel" style="padding:12px;margin:12px 0">
- <h2>Açıklama</h2><textarea id="description" rows="3" placeholder="GÜNLÜK YAPILAN İMALATLARI VE AÇIKLAMALARI YAZIN"></textarea>
-</div>
-<div class="panel" style="padding:12px;margin:12px 0">
  <h2>Personel bilgileri</h2><p class="hint">Her çalışanı ayrı satırda ekleyin. Kişi sayısı ve yevmiye toplamı otomatik hesaplanır.</p>
  <div id="personRows"></div><button type="button" class="secondary" id="addPerson">＋ Personel ekle</button>
  <div id="personTotals" class="hint" style="margin-top:10px;font-weight:700">0 kişi · 0,00 yevmiye</div>
@@ -209,6 +206,10 @@ body.pdf-preview-mode #preview{margin-top:12px}
 <div class="panel" style="padding:12px;margin:12px 0">
  <h2>Kullanılan malzemeler</h2><p class="hint">Malzeme ve birim listeleri yönetim tarafından tanımlanır.</p>
  <div id="materialRows"></div><button type="button" class="secondary" id="addMaterial">＋ Malzeme ekle</button>
+</div>
+<div style="margin:10px 0 8px;padding:9px 11px;border:1px solid #dbe3ea;border-radius:9px;background:#f8fafc">
+ <label for="description" style="display:block;margin-bottom:5px;font-size:13px">Açıklama <span style="font-weight:400;color:#718096">(zorunlu değil)</span></label>
+ <textarea id="description" rows="2" style="min-height:54px;margin:0" placeholder="Varsa kısa bir açıklama yazabilirsiniz..."></textarea>
 </div>
 <label>İmalat fotoğrafları *</label>
 <p class="hint">En az 1 fotoğraf ekleyin. İstediğiniz kadar fotoğraf ekleyebilirsiniz.</p>
@@ -282,9 +283,9 @@ function buildPreview(data){
  <div class="report-kicker">GÜNLÜK ŞANTİYE İMALAT VE SAHA RAPORU</div>
  <div class="report-site">${esc(data.site)}</div>
  <div class="pmeta"><div><b>RAPOR TARİHİ</b><span>${esc(formatTurkishDate(data.date))}</span></div><div><b>ŞANTİYE ŞEFİ</b><span>${esc(data.supervisor||'Belirtilmedi')}</span></div></div>
- ${data.description?'<div class="report-section"><h3>AÇIKLAMA</h3><p style="white-space:pre-wrap">'+esc(data.description)+'</p></div>':''}
  <div class="report-section"><h3>PERSONEL / ÇALIŞMA BİLGİSİ</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Ad Soyad</th><th>Çalışma Saatleri</th><th>Yevmiye</th></tr></thead><tbody>${people}</tbody><tfoot><tr><td colspan="3">TOPLAM PERSONEL / YEVMİYE</td><td>${(data.people||[]).length} kişi / ${(data.people||[]).reduce((s,p)=>s+Number(p.yevmiye||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tfoot></table></div></div>
  <div class="report-section"><h3>KULLANILAN MALZEMELER</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Malzeme Adı</th><th>Miktar</th><th>Birim</th></tr></thead><tbody>${materials}</tbody></table></div></div>
+ ${data.description?'<div class="report-section"><h3>AÇIKLAMA</h3><p style="white-space:pre-wrap">'+esc(data.description)+'</p></div>':''}
  <div class="section-title">İMALAT FOTOĞRAFLARI (${data.photos.length})</div><div class="pictures">${photos}</div>`;
  $('preview').style.display='block';$('shareActions').style.display='grid';
 }
@@ -678,11 +679,11 @@ $('makePdf').onclick=async()=>{
   }
   const descriptionText=$('description').value.trim();
   let tableStartY=875;
-  if(descriptionText)tableStartY=section(830,'AÇIKLAMA',descriptionText);
   const personRows=structured.people.map((p,i)=>[String(i+1),p.name,`${p.start} – ${p.end}`,`${Number(p.yevmiye).toFixed(2).replace('.',',')} yevmiye`]);
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
   nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
+  if(descriptionText)nextY=section(nextY,'AÇIKLAMA',descriptionText);
   ctx.fillStyle='#657586';ctx.font='20px Arial';
   ctx.fillText('Zengin İzolasyon | Günlük Şantiye İmalat ve Saha Raporu',90,Math.min(1710,nextY+24));
 
