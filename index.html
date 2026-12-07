@@ -7,6 +7,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zengin İzolasyon">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Zengin İzolasyon | Günlük Şantiye Raporu</title>
 <style>
@@ -178,7 +180,7 @@ body.pdf-preview-mode #preview{margin-top:12px}
 
 </head>
 <body>
-<header><div class="brand">ZENGİN İZOLASYON</div><p>Günlük Şantiye İmalat ve Saha Raporu · <a href="./icmal.html" style="color:#fff">Aylık İcmal / Liste Yönetimi</a></p></header>
+<header><div class="brand">ZENGİN İZOLASYON</div><p>Günlük Şantiye İmalat ve Saha Raporu · <a href="./icmal.html" style="color:#fff">Aylık İcmal / Liste Yönetimi</a></p><button id="installApp" type="button" style="display:none;margin-top:12px;padding:9px 13px;background:#fff;color:#173653;font-size:13px;border-radius:9px">Uygulamayı yükle</button></header>
 <main>
 <section class="panel no-print">
 <h2>Günlük rapor oluştur</h2>
@@ -762,6 +764,26 @@ $('downloadPdf').onclick=async()=>{
 
 
 <script>
+/* Uygulama kurulum desteği: Chrome/Android/masaüstünde yerel yükleme penceresini açar. */
+let deferredInstallPrompt = null;
+const installAppButton = document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installAppButton) installAppButton.style.display = 'inline-block';
+});
+if (installAppButton) installAppButton.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installAppButton.style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppButton) installAppButton.style.display = 'none';
+});
+
 /* Uygulama güncellemelerini kontrol eder; önbellek hataları kullanıcı arayüzüne yazılmaz. */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
