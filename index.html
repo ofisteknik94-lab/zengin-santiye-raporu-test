@@ -160,6 +160,27 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 #preview .report-site{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.35!important;max-width:100%!important;margin-bottom:14px!important}
 #preview .report-section{margin-bottom:24px!important}
 #preview .report-section+.report-section{margin-top:24px!important}
+
+/* MOBILE DATE FIELD: prevent native iOS date control from overflowing its panel */
+@media(max-width:560px){
+ .row{grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+ .row>div{width:100%!important;min-width:0!important;max-width:100%!important}
+ #date{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  inline-size:100%!important;
+  min-inline-size:0!important;
+  box-sizing:border-box!important;
+  -webkit-appearance:none;
+  appearance:none;
+  padding:12px 10px!important;
+  font-size:16px!important;
+ }
+ #date::-webkit-date-and-time-value{text-align:left}
+}
+
 </style>
 
 <style id="report-layout-v21">
