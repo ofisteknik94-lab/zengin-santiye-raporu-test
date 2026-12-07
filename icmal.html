@@ -5,8 +5,8 @@
 <section class="panel"><div class="tabs"><button class="active" data-tab="daily">Günlük İcmal</button><button data-tab="people">Personel Toplamları</button><button data-tab="materials">Malzeme Toplamları</button></div><div id="daily" class="tabbody"><h2>Şantiye × Gün</h2><p class="muted">Her hücrede o günkü kişi sayısı ve toplam yevmiye görünür. Hücreye tıklayarak isimleri, saatleri ve malzemeleri açabilirsiniz.</p><div class="tablewrap"><table id="dailyTable"></table></div></div><div id="people" class="tabbody" hidden><h2>Personel bazında aylık toplam</h2><div class="tablewrap"><table id="peopleTable"></table></div></div><div id="materials" class="tabbody" hidden><h2>Şantiye / malzeme bazında aylık toplam</h2><div class="tablewrap"><table id="materialsTable"></table></div></div></section>
 </main><script>
 const URL='https://lzhbzbsksojknkxyzkxe.supabase.co',KEY='sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN';
-const headers={'apikey':KEY,'Authorization':'Bearer '+(window.zenginAuth?.session?.access_token||KEY),'Content-Type':'application/json'};
-async function api(path,opts={}){let r=await fetch(URL+'/rest/v1/'+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok)throw Error((await r.text()).slice(0,300));return r.status===204?[]:r.json()}
+function getHeaders(){return window.zenginAuth?.headers?.()||{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'}}
+async function api(path,opts={}){let r=await fetch(URL+'/rest/v1/'+path,{...opts,headers:{...getHeaders(),...opts.headers}});if(!r.ok)throw Error((await r.text()).slice(0,300));return r.status===204?[]:r.json()}
 const $=id=>document.getElementById(id);let reports=[],people=[],materials=[],sites=[],supervisors=[],masterMaterials=[],units=[],selectedDay="";
 function dateDefault(){let d=new Date();$('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -41,7 +41,7 @@ window.showDetail=async id=>{
  try{
   const p=JSON.parse(peopleJson),mats=JSON.parse(materialsJson);
   if(!Array.isArray(p)||!Array.isArray(mats))throw Error('Personel ve malzeme alanları JSON liste olmalıdır.');
-  const response=await fetch(URL+'/rest/v1/rpc/upsert_daily_report_details',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({p_report_key:r.report_key,p_report_date:date,p_site_name:site,p_supervisor_name:supervisor,p_people:p,p_materials:mats,p_photo_count:r.photo_count||0})});
+  const response=await fetch(URL+'/rest/v1/rpc/upsert_daily_report_details',{method:'POST',headers:{...getHeaders(),'Content-Type':'application/json'},body:JSON.stringify({p_report_key:r.report_key,p_report_date:date,p_site_name:site,p_supervisor_name:supervisor,p_people:p,p_materials:mats,p_photo_count:r.photo_count||0})});
   if(!response.ok)throw Error((await response.text()).slice(0,300));
   await api('icmal_reports?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({report_date:date,site_name:site,supervisor_name:supervisor})});
   await load();alert('Raporun icmal kaydı güncellendi.');
