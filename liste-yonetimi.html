@@ -6,7 +6,7 @@
 </main><script>
 const URL='https://lzhbzbsksojknkxyzkxe.supabase.co',KEY='sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN';
 const headers={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
-async function api(path,opts={}){let r=await fetch(URL+'/rest/v1/'+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok)throw Error((await r.text()).slice(0,300));return r.status===204?[]:r.json()}
+async function api(path,opts={}){let r=await fetch(URL+'/rest/v1/'+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok){const message=await r.text();throw Error(message.slice(0,500)||('HTTP '+r.status))}if(r.status===204)return [];const raw=await r.text();if(!raw.trim())return [];try{return JSON.parse(raw)}catch(_){throw Error('Sunucudan geçersiz yanıt alındı: '+raw.slice(0,300))}}
 const $=id=>document.getElementById(id);let reports=[],people=[],materials=[],sites=[],supervisors=[],masterMaterials=[],units=[];
 function dateDefault(){let d=new Date();$('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
