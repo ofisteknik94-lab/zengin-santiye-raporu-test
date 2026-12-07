@@ -730,9 +730,25 @@ $('sharePdf').onclick=async()=>{
  }catch(err){if(err.name!=='AbortError'){console.error(err);showStatus('Paylaşım açılamadı: '+(err.message||'Bilinmeyen hata'))}}
  finally{btn.disabled=false;btn.textContent='WhatsApp / Paylaş'}
 };
-$('downloadPdf').onclick=()=>{
+$('downloadPdf').onclick=async()=>{
  if(!pdfBlob){showStatus('Önce PDF oluşturun.');return}
- const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');a.href=url;a.download=pdfName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ const btn=$('downloadPdf');
+ try{
+  if(!pendingIcmalRecord){showStatus('Rapor bilgisi bulunamadı. Lütfen PDF\'yi yeniden oluşturun.');return}
+  if(!icmalSyncDone){
+   btn.disabled=true;btn.textContent='İcmale kaydediliyor…';
+   showStatus('Fotoğraflar yükleniyor… Lütfen bekleyin.');
+   const uploadedPhotoUrls=await uploadReportPhotos(pendingIcmalRecord.report_key);
+   pendingIcmalRecord.photo_urls=uploadedPhotoUrls;
+   showStatus('Fotoğraflar yüklendi. Rapor icmale kaydediliyor…');
+   const syncResult=await syncReportWithQueue(pendingIcmalRecord);
+   if(!syncResult.ok){showStatus('İCMAL KAYDI BAŞARISIZ: '+syncResult.error+'. PDF indirme işlemi durduruldu; tekrar deneyin.');return}
+   icmalSyncDone=true;
+   showStatus('Rapor fotoğraflarıyla birlikte icmale kaydedildi. PDF indiriliyor…',true);
+  }
+  const url=URL.createObjectURL(pdfBlob),a=document.createElement('a');a.href=url;a.download=pdfName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){console.error(err);showStatus('İcmal kaydı yapılamadı: '+(err.message||'Bilinmeyen hata'))}
+ finally{btn.disabled=false;btn.textContent='PDF indir'}
 };
 </script>
 
