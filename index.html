@@ -417,13 +417,26 @@ async function loadSharedMasterLists(){
   })}catch(e){console.warn('Şef ortak listeye kaydedilemedi:',name,e)}
  }
 }
-async function ensureReportMasters(siteName,materialItems){
+async function upsertReportMaster(table,payload){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?on_conflict=name',{
+  method:'POST',
+  headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify(payload)
+ });
+ if(!response.ok){const detail=await response.text();throw Error('Liste kaydı yapılamadı ('+table+'): '+detail.slice(0,300))}
+}
+async function ensureReportMasters(siteName,supervisorName,materialItems){
  const siteClean=String(siteName||'').trim().toLocaleUpperCase('tr-TR');
- const knownSite=SITE_MASTER.some(x=>normalizeSearch(x.name)===normalizeSearch(siteClean));
- if(siteClean&&!knownSite){
-  await saveMasterRecord('icmal_sites',{name:siteClean,region:'',is_active:true});
+ if(siteClean&&!SITE_MASTER.some(x=>normalizeSearch(x.name)===normalizeSearch(siteClean))){
+  await upsertReportMaster('icmal_sites',{name:siteClean,region:'',is_active:true});
   SITE_MASTER.push({name:siteClean,region:'',supervisor:''});
   SITE_MASTER.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+ }
+ const supervisorClean=String(supervisorName||'').trim().toLocaleUpperCase('tr-TR');
+ if(supervisorClean&&!SUPERVISOR_MASTER.some(x=>normalizeSearch(x)===normalizeSearch(supervisorClean))){
+  await upsertReportMaster('icmal_supervisors',{name:supervisorClean,is_active:true});
+  SUPERVISOR_MASTER.push(supervisorClean);
+  SUPERVISOR_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
  }
  const additions=[];
  for(const item of materialItems||[]){
@@ -433,12 +446,7 @@ async function ensureReportMasters(siteName,materialItems){
   additions.push({name,unit_name:unit,is_active:true});
  }
  if(additions.length){
-  const response=await fetch(SUPABASE_URL+'/rest/v1/icmal_material_master?on_conflict=name',{
-   method:'POST',
-   headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify(additions)
-  });
-  if(!response.ok){const detail=await response.text();throw Error('Yeni malzeme listeye kaydedilemedi: '+detail.slice(0,300))}
+  await upsertReportMaster('icmal_material_master',additions);
   for(const item of additions){MATERIAL_MASTER.push(item.name);MATERIAL_UNIT_MAP[normalizeSearch(item.name)]=item.unit_name}
   MATERIAL_MASTER.sort((a,b)=>a.localeCompare(b,'tr'));
  }
@@ -574,7 +582,8 @@ $('makePdf').onclick=async()=>{
  if(!window.PDFLib){showStatus('PDF oluşturma aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');return}
  const btn=$('makePdf');btn.disabled=true;btn.textContent='PDF HAZIRLANIYOR...';
  try{
-  await ensureReportMasters(site,structured.materials);\n  buildPreview({site,date,supervisor:$('supervisor').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
+  await ensureReportMasters(site,$('supervisor').value.trim(),structured.materials);
+  buildPreview({site,date,supervisor:$('supervisor').value.trim(),workers,materials,people:structured.people,materialItems:structured.materials,photos});
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const pdfDoc=await PDFDocument.create();
   const font=await pdfDoc.embedFont(StandardFonts.Helvetica);
