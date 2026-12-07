@@ -168,6 +168,12 @@ input::placeholder,textarea::placeholder{text-transform:uppercase}
 #preview .pictures figure{margin:0 0 14px}
 #preview .pictures img{max-height:260px;border-radius:6px}
 @media(max-width:600px){#preview{padding:18px 14px;margin:12px auto}#preview .report-logo{width:220px}#preview .report-site{font-size:19px}#preview .pmeta{grid-template-columns:1fr}#preview .report-table{font-size:12px}#preview .report-table td,#preview .report-table th{padding:9px 8px}}
+
+/* PDF oluşturulduktan sonra yalnızca rapor önizlemesi ve paylaşım düğmeleri görünür. */
+body.pdf-preview-mode>header,
+body.pdf-preview-mode main>section:first-child{display:none!important}
+body.pdf-preview-mode main{margin-top:12px}
+body.pdf-preview-mode #preview{margin-top:12px}
 </style>
 
 </head>
@@ -686,6 +692,8 @@ $('makePdf').onclick=async()=>{
   // İcmal kaydı WhatsApp / Paylaş düğmesine basıldığında gönderilecek.
   pendingIcmalRecord = icmalRecord;
   icmalSyncDone = false;
+  document.body.classList.add('pdf-preview-mode');
+  $('preview').scrollIntoView({behavior:'smooth',block:'start'});
   showStatus(
    'PDF hazır. WhatsApp / Paylaş düğmesine bastığınızda önce rapor icmale kaydedilecek, ardından paylaşım açılacaktır. Dosya boyutu: '+
    sizeMB+' MB.',
