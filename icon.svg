@@ -1,5 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<rect width="128" height="128" rx="25" fill="#173653"/>
-<path d="M27 88V40h15l22 28 22-28h15v48H83V62L64 85 45 62v26z" fill="#fff"/>
-<path d="M27 99h74" stroke="#f36b3f" stroke-width="7" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="72" fill="#fff"/>
+<path d="M72 78H360L158 315H72L273 125H72Z" fill="#102d46"/>
+<path d="M180 78H440L236 315H150Z" fill="#f36b00"/>
+<path d="M290 170h142a18 18 0 0 1 18 18v145a18 18 0 0 1-18 18H290a18 18 0 0 1-18-18V188a18 18 0 0 1 18-18Z" fill="#102d46"/>
+<rect x="301" y="190" width="120" height="132" rx="12" fill="#fff"/>
+<rect x="339" y="176" width="45" height="25" rx="9" fill="#f36b00"/>
+<path d="M319 228h84M319 252h84M319 276h39" stroke="#102d46" stroke-width="10" stroke-linecap="round"/>
+<path d="m365 284 15 15 28-34" fill="none" stroke="#f36b00" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54 340q85-47 170 0t170 0q38-20 64 0" fill="none" stroke="#08a6d8" stroke-width="18" stroke-linecap="round"/>
+<text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="69" font-weight="800" fill="#f36b00">ZENGİN</text>
+<text x="256" y="474" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="3" fill="#102d46">GÜNLÜK RAPOR</text>
 </svg>
