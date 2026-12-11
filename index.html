@@ -537,11 +537,13 @@ function addPersonRow(){
  <div><label>Bitiş</label><input class="person-end" type="time" value="17:00"></div>
  <div><label>Yevmiye</label><select class="person-wage"><option value="">Seçin</option><option value="1">1,00</option><option value="0.5">0,50</option></select></div>
  <button type="button" aria-label="Satırı kaldır">Sil</button>`;
- const start=wrap.querySelector('.person-start'),end=wrap.querySelector('.person-end'),wage=wrap.querySelector('.person-wage');
+ const name=wrap.querySelector('.person-name'),start=wrap.querySelector('.person-start'),end=wrap.querySelector('.person-end'),wage=wrap.querySelector('.person-wage');
  function infer(){const a=start.value,b=end.value;if(a==='08:00'&&b==='17:00')wage.value='1';else if((a==='08:00'&&b==='12:00')||(a==='12:00'&&b==='17:00'))wage.value='0.5';else wage.value='';updatePersonTotals();}
+ // İsim yazılır yazılmaz sayaç güncellensin; PDF ve ekrandaki toplam aynı satırları saysın.
+ name.addEventListener('input',updatePersonTotals);name.addEventListener('change',updatePersonTotals);
  start.addEventListener('change',infer);end.addEventListener('change',infer);wage.addEventListener('change',updatePersonTotals);infer();
  wrap.querySelector('button').onclick=()=>{wrap.remove();updatePersonTotals();};
- $('personRows').appendChild(wrap);forceUppercase(wrap.querySelector('.person-name'));updatePersonTotals();
+ $('personRows').appendChild(wrap);forceUppercase(name);updatePersonTotals();
 }
 function updatePersonTotals(){
  const rows=[...document.querySelectorAll('.person-row')];
