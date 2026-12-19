@@ -217,14 +217,19 @@ body.pdf-preview-mode #preview{margin-top:12px}
 <style id="mobile-person-time-fields-fix">
 @media(max-width:560px){
  .form-row.person-row{
+  display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
   column-gap:12px!important;
   row-gap:10px!important;
  }
- .form-row.person-row>div:first-child,
+ .form-row.person-row>div:first-child{
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-width:0!important;
+ }
  .form-row.person-row>div:nth-child(2),
  .form-row.person-row>div:nth-child(3){
-  grid-column:1/-1!important;
+  grid-column:auto!important;
   width:100%!important;
   min-width:0!important;
  }
