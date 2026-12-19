@@ -250,6 +250,7 @@ body.pdf-preview-mode #preview{margin-top:12px}
 <div class="share-actions no-print" id="shareActions" style="display:none">
  <button class="primary" id="sharePdf">WhatsApp / Paylaş</button>
  <button class="secondary" id="downloadPdf" style="margin:0">PDF indir</button>
+ <button class="secondary" id="editReport" type="button" style="margin:0;grid-column:1/-1">← Raporu düzenle</button>
  <a class="secondary" href="./icmal.html" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin:0;grid-column:1/-1">← Aylık İcmal’e Dön</a>
 </div>
 </main>
@@ -788,6 +789,17 @@ $('makePdf').onclick=async()=>{
   btn.disabled=false;btn.textContent='PDF OLUŞTUR VE PAYLAŞ';
  }
 };
+$('editReport').onclick=()=>{
+  // Form alanlarını ve fotoğrafları sıfırlamadan düzenleme ekranına dön.
+  document.body.classList.remove('pdf-preview-mode');
+  $('preview').style.display='none';
+  $('shareActions').style.display='none';
+  pdfBlob=null;
+  pendingIcmalRecord=null;
+  icmalSyncDone=false;
+  showStatus('Rapor bilgileri korundu. Tarih, şantiye, personel ve malzemeleri düzenleyip yeniden PDF oluşturabilirsiniz.',true);
+  $('site').scrollIntoView({behavior:'smooth',block:'center'});
+ };
 $('sharePdf').onclick=async()=>{
  if(!pdfBlob){showStatus('Önce PDF oluşturun.');return}
  const btn=$('sharePdf');
