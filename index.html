@@ -259,7 +259,7 @@ body.pdf-preview-mode #preview{margin-top:12px}
 <script>
 const $=id=>document.getElementById(id);
 const dateNow=new Date();$('date').value=new Date(dateNow.getTime()-dateNow.getTimezoneOffset()*60000).toISOString().slice(0,10);
-let photoSlots=[],photoCounter=0,pdfBlob=null,pdfName='zengin-izolasyon-gunluk-rapor.pdf',pendingIcmalRecord=null,icmalSyncDone=false;
+let photoSlots=[],photoCounter=0,pdfBlob=null,pdfName='zengin-izolasyon-gunluk-rapor.pdf',pendingIcmalRecord=null,icmalSyncDone=false,editingReportKey=null;
 function addPhoto(file=null){
  const slot={id:++photoCounter,data:null};
  photoSlots.push(slot);
@@ -763,7 +763,7 @@ $('makePdf').onclick=async()=>{
   pdfName='zengin-izolasyon-'+turkishFileSlug(site)+'-'+date+'.pdf';
   const sizeMB=(pdfBlob.size/1024/1024).toFixed(2);
   const icmalRecord = {
-   report_key: makeReportKey(site,date),
+   report_key: editingReportKey || makeReportKey(site,date),
    report_date: date,
    site_name: site,
    supervisor_name: $('supervisor').value.trim(),
@@ -791,6 +791,7 @@ $('makePdf').onclick=async()=>{
 };
 $('editReport').onclick=()=>{
   // Form alanlarını ve fotoğrafları sıfırlamadan düzenleme ekranına dön.
+  editingReportKey=pendingIcmalRecord?.report_key||editingReportKey;
   document.body.classList.remove('pdf-preview-mode');
   $('preview').style.display='none';
   $('shareActions').style.display='none';
