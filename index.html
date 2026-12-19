@@ -250,6 +250,43 @@ body.pdf-preview-mode #preview{margin-top:12px}
  }
 }
 </style>
+<style id="iphone-time-input-overlap-fix">
+@media screen and (max-width:560px){
+ #personRows .form-row.person-row{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  column-gap:14px!important;
+  row-gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+ }
+ #personRows .form-row.person-row>div{
+  min-width:0!important;
+  max-width:100%!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+ }
+ #personRows .form-row.person-row>div:first-child{grid-column:1/-1!important}
+ #personRows .form-row.person-row>div:nth-child(2){grid-column:1!important}
+ #personRows .form-row.person-row>div:nth-child(3){grid-column:2!important}
+ #personRows .form-row.person-row>div:nth-child(2) input,
+ #personRows .form-row.person-row>div:nth-child(3) input{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-inline-size:0!important;
+  max-inline-size:100%!important;
+  inline-size:100%!important;
+  box-sizing:border-box!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+ }
+ #personRows .form-row.person-row>div:nth-child(4){grid-column:1!important}
+ #personRows .form-row.person-row>button{grid-column:2!important;min-width:0!important;width:100%!important}
+}
+</style>
 </head>
 <body>
 <header><div class="brand-lockup"><img src="./zengin-firma-logo.webp?v=1" alt="Zengin İzolasyon firma logosu"><div class="brand-copy"><div class="brand-rule"></div><div class="brand-sub">GÜNLÜK RAPOR</div></div></div><p>Günlük Şantiye İmalat ve Saha Raporu · <a href="./icmal.html" style="color:#fff">Aylık İcmal / Liste Yönetimi</a></p><button id="installApp" type="button" style="display:none;margin-top:12px;padding:9px 13px;background:#fff;color:#173653;font-size:13px;border-radius:9px">Uygulamayı yükle</button></header>
