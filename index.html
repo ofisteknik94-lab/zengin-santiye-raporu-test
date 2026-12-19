@@ -313,7 +313,7 @@ function buildPreview(data){
  <div class="report-site">${esc(data.site)}</div>
  <div class="pmeta"><div><b>RAPOR TARİHİ</b><span>${esc(formatTurkishDate(data.date))}</span></div><div><b>ŞANTİYE ŞEFİ</b><span>${esc(data.supervisor||'Belirtilmedi')}</span></div></div>
  <div class="report-section"><h3>PERSONEL / ÇALIŞMA BİLGİSİ</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Ad Soyad</th><th>Çalışma Saatleri</th><th>Yevmiye</th></tr></thead><tbody>${people}</tbody><tfoot><tr><td colspan="3">TOPLAM PERSONEL / YEVMİYE</td><td>${(data.people||[]).length} kişi / ${(data.people||[]).reduce((s,p)=>s+Number(p.yevmiye||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tfoot></table></div></div>
- <div class="report-section"><h3>KULLANILAN MALZEMELER</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Malzeme Adı</th><th>Miktar</th><th>Birim</th></tr></thead><tbody>${materials}</tbody></table></div></div>
+ ${data.materials&&data.materials.length?'<div class="report-section"><h3>KULLANILAN MALZEMELER</h3><div class="report-table-wrap"><table class="report-table"><thead><tr><th>No</th><th>Malzeme Adı</th><th>Miktar</th><th>Birim</th></tr></thead><tbody>'+materials+'</tbody></table></div></div>':''}
   ${data.description?'<div class="report-section report-description"><h3>AÇIKLAMA</h3><div class="report-description-box">'+esc(data.description).replace(/\n/g,'<br>')+'</div></div>':''}
  <div class="section-title">İMALAT FOTOĞRAFLARI (${data.photos.length})</div><div class="pictures">${photos}</div>`;
  $('preview').style.display='block';$('shareActions').style.display='grid';
@@ -602,7 +602,7 @@ $('makePdf').onclick=async()=>{
  const site=$('site').value.trim().toLocaleUpperCase('tr-TR'),date=$('date').value,structured=getStructuredData(),photos=photoSlots.map(x=>x.data).filter(Boolean);
  const workers=structured.people.map(x=>`${x.name} | ${x.start}-${x.end} | ${x.yevmiye.toFixed(2)} yevmiye`).join('\\n');
  const materials=structured.materials.map(x=>`${x.name} – ${x.quantity} ${x.unit}`).join('\\n');
- if(!site||!date||!structured.people.length||!structured.materials.length){showStatus('Lütfen şantiye, tarih, en az bir personel ve en az bir malzeme girin.');return}
+ if(!site||!date||!structured.people.length){showStatus('Lütfen şantiye, tarih ve en az bir personel girin.');return}
  if(structured.people.some(x=>!x.start||!x.end||x.end<=x.start||!x.yevmiye)){showStatus('Personel saatlerini ve yevmiye değerlerini kontrol edin. Tanımlı saat aralıkları dışındaki çalışmalarda yevmiyeyi seçin.');return}
  if(photos.length<1){showStatus('PDF oluşturmak için en az 1 fotoğraf ekleyin.');return}
  if(!window.PDFLib){showStatus('PDF oluşturma aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');return}
@@ -721,7 +721,7 @@ $('makePdf').onclick=async()=>{
   const materialRows=structured.materials.map((m,i)=>[String(i+1),m.name,`${m.quantity}`,m.unit]);
   let nextY=drawDataTable(tableStartY,'PERSONEL / ÇALIŞMA BİLGİSİ',['NO','AD SOYAD','ÇALIŞMA SAATLERİ','YEVMİYE'],personRows,[70,390,330,270]);
   nextY+=62;
-  nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);
+  if(materialRows.length){nextY=drawDataTable(nextY,'KULLANILAN MALZEMELER',['NO','MALZEME ADI','MİKTAR','BİRİM'],materialRows,[70,550,240,200]);}
    if(descriptionText){nextY+=38;nextY=section(nextY,'AÇIKLAMA',descriptionText);}
   ctx.fillStyle='#657586';ctx.font='20px Arial';
   ctx.fillText('Zengin İzolasyon | Günlük Şantiye İmalat ve Saha Raporu',90,Math.min(1710,nextY+24));
