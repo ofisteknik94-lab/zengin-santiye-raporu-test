@@ -30,6 +30,10 @@ function printDailyIcmalA3(){
  }
  const activeSites=new Set(activeReports.filter(r=>activeIds.has(r.id)).map(r=>r.site_name));
  const table=source.cloneNode(true);
+ // Şimdilik çıktı yalnızca ayın 1–21. günlerini kapsasın; 22'sinden sonrası henüz girilmedi.
+ table.querySelectorAll('tr').forEach(tr=>{
+  Array.from(tr.children).forEach((cell,index)=>{if(index>22)cell.remove()});
+ });
  table.querySelectorAll('button.dayhead').forEach(btn=>{const span=document.createElement('span');span.textContent=btn.textContent.trim();btn.replaceWith(span)});
  table.querySelectorAll('tbody tr').forEach(tr=>{
   if(tr.classList.contains('daily-total-row'))return;
