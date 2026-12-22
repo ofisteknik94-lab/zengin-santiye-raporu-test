@@ -30,11 +30,11 @@ function printDailyIcmalA3(){
  }
  const activeSites=new Set(activeReports.filter(r=>activeIds.has(r.id)).map(r=>r.site_name));
  const table=source.cloneNode(true);
+ table.querySelectorAll('button.dayhead').forEach(btn=>{const span=document.createElement('span');span.textContent=btn.textContent.trim();btn.replaceWith(span)});
  table.querySelectorAll('tbody tr').forEach(tr=>{
   if(tr.classList.contains('daily-total-row'))return;
   const site=(tr.querySelector('th')?.textContent||'').trim();
   if(!activeSites.has(site)){tr.remove();return;}
-  tr.querySelectorAll('button.dayhead').forEach(btn=>{const span=document.createElement('span');span.textContent=btn.textContent.trim();btn.replaceWith(span)});
   tr.querySelectorAll('[data-report-id],[title]').forEach(el=>{el.removeAttribute('data-report-id');el.removeAttribute('title')});
  });
  if(!table.querySelector('tbody tr:not(.daily-total-row)')){alert('Seçilen ay ve filtrelerde imalat/personel/malzeme girişi bulunan şantiye yok.');return;}
